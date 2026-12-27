@@ -1,1 +1,10 @@
 .community-map-canvas{width:100%;height:min(62vh,560px);min-height:340px;margin:8px 0 18px;border:1px solid #dce7d8;border-radius:18px;overflow:hidden;background:#edf2e9;z-index:0}.community-map-canvas .leaflet-container{width:100%;height:100%;font:inherit;z-index:0}.community-map-canvas .leaflet-popup-content{line-height:1.7}.community-map-canvas .leaflet-popup-content a{display:inline-block;margin-top:5px;color:#286440;font-weight:700}@media(max-width:640px){.community-map-canvas{height:420px;min-height:300px;border-radius:14px}}
+.map-toolbar{align-items:flex-end;gap:16px}
+.map-toolbar-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap}
+.map-toolbar-actions input{min-width:210px}
+.map-layer-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:10px 15px;border:1px solid #cdddc6;border-radius:12px;background:#f3f8ef;color:#28583a;font:inherit;font-size:13px;font-weight:750;white-space:nowrap;cursor:pointer;transition:transform .2s,background .2s,border-color .2s,box-shadow .2s}
+.map-layer-toggle:hover:not(:disabled){transform:translateY(-2px);border-color:#a9c69b;background:#eaf3e4;box-shadow:0 7px 18px #214c3212}
+.map-layer-toggle:disabled{opacity:.55;cursor:wait}
+.map-layer-toggle:focus-visible{outline:3px solid #91bd7c;outline-offset:3px}
+@media(max-width:640px){.map-toolbar{align-items:stretch}.map-toolbar-actions{display:grid;grid-template-columns:1fr auto}.map-toolbar-actions input{min-width:0;width:100%}.map-layer-toggle{padding-inline:11px}}
+@media(max-width:390px){.map-toolbar-actions{grid-template-columns:1fr}.map-layer-toggle{width:100%}}
