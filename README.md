@@ -57,6 +57,7 @@
 6. `007_privacy_and_realtime.sql` — ছবি ও অবস্থান প্রকাশের স্পষ্ট সম্মতি এবং নোটিফিকেশনের realtime publication।
 7. `008_backfill_existing_villages.sql` — আগের জমা দেওয়া গ্রামের নাম থেকে village directory তৈরি ও পুরোনো তথ্য যুক্ত করা।
 8. `009_account_profile_settings.sql` — নিজের প্রদর্শিত নাম ও পছন্দের গ্রাম পরিবর্তনের নিরাপদ অনুমতি।
+9. `010_content_reporting.sql` — ভুল, অনিরাপদ বা গোপনীয়তা-লঙ্ঘনকারী তথ্য রিপোর্ট ও মডারেশন।
 
 Migration চালানোর আগে Supabase project-এর backup/export রাখা ভালো। প্রতিটি SQL সফল হলে পরেরটি চালান। কোনো migration-এ error হলে একই migration বারবার না চালিয়ে error message যাচাই করুন।
 
@@ -76,6 +77,7 @@ Migration চালানোর আগে Supabase project-এর backup/export 
 - ব্যক্তিগত Storage bucket-এ নিরাপদ ছবি আপলোড
 - তথ্য অনুমোদন/বাতিলে in-app notification
 - তথ্যের বিস্তারিত পাতায় moderated discussion / Q&A
+- অনুপযুক্ত বা ঝুঁকিপূর্ণ তথ্য রিপোর্ট এবং মডারেশন queue
 
 ## গুরুত্বপূর্ণ সীমা
 
