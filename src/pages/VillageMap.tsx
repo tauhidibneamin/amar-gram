@@ -139,9 +139,9 @@ export default function VillageMap({ villageId }: { villageId?: string }) {
   const active = selected && places.some(place => place.id === selected.id) ? selected : places[0] ?? null;
 
   return <div className="map-module">
-    <div className="module-toolbar">
+    <div className="module-toolbar map-toolbar">
       <div><h2>গ্রামের মানচিত্র</h2><p>শুধু অনুমোদিত এবং অবস্থান প্রকাশে সম্মত তথ্যের পিন এখানে দেখা যায়।</p></div>
-      <input aria-label="গ্রাম খুঁজুন" placeholder="গ্রামের নাম দিয়ে ফিল্টার" value={village} onChange={event => setVillage(event.target.value)} />
+      <div className="map-toolbar-actions"><input aria-label="গ্রাম খুঁজুন" placeholder="গ্রামের নাম দিয়ে ফিল্টার" value={village} onChange={event => setVillage(event.target.value)} /><button type="button" className="map-layer-toggle" onClick={() => setSatellite(value => !value)} disabled={!mapReady} aria-pressed={satellite}><span aria-hidden="true">{satellite ? "🗺️" : "🛰️"}</span>{satellite ? "সাধারণ মানচিত্র" : "স্যাটেলাইট"}</button></div>
     </div>
     {message && <p role="status">{message}</p>}
     {loading ? <p>মানচিত্রের তথ্য লোড হচ্ছে…</p> : !places.length ?
