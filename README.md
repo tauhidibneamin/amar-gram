@@ -1,78 +1,51 @@
 # আমার গ্রাম — গ্রামের তথ্য, মানুষের সহযোগিতা
 
-প্রতিটি গ্রামের তথ্য, অভিজ্ঞতা, স্থানীয় সম্পদ ও পারস্পরিক সহযোগিতার জন্য একটি মোবাইল-প্রথম ওয়েব প্ল্যাটফর্ম। কোনো নির্দিষ্ট গ্রাম/ইউনিয়ন/উপজেলার নামে এটি সীমাবদ্ধ নয়। তথ্য জমা দেওয়ার সময় ব্যবহারকারী নিজের গ্রামের নাম লিখবেন।
+প্রতিটি গ্রামের তথ্য, অভিজ্ঞতা, স্থানীয় সম্পদ ও পারস্পরিক সহযোগিতার জন্য মোবাইল-প্রথম ওয়েব প্ল্যাটফর্ম। এটি কোনো নির্দিষ্ট গ্রাম বা উপজেলার মধ্যে সীমাবদ্ধ নয়।
 
-## একবারের স্থানীয় সেটআপ
+## চালু করার নিয়ম (Windows)
 
-1. Windows-এ Node.js LTS এবং Git for Windows ইনস্টল থাকতে হবে।
-2. এই ফোল্ডারে Command Prompt খুলে `npm install` চালান।
-3. `start.bat` ডাবল-ক্লিক করুন, অথবা Command Prompt-এ `npm run dev` লিখুন।
-4. টার্মিনালে দেখানো `http://localhost:...` ঠিকানাটি ব্রাউজারে খুলুন।
+1. Node.js LTS এবং Git for Windows ইনস্টল থাকতে হবে।
+2. প্রথমবার `start.bat` ডাবল-ক্লিক করুন। প্রয়োজন হলে এটি নিজে থেকেই package install করবে।
+3. ব্রাউজারে টার্মিনালে দেখানো ঠিকানা খুলুন (সাধারণত `http://localhost:5173`)।
+4. পরবর্তী সংস্করণ নিতে `update.bat` ডাবল-ক্লিক করুন, তারপর `start.bat` চালান।
 
-## ভবিষ্যতে আপডেট — ZIP ছাড়াই
+এই ফোল্ডারটি GitHub repository-র সঙ্গে একবার সংযুক্ত না থাকলে `connect-update.bat` চালিয়ে খালি GitHub repository-র HTTPS URL দিতে হবে। আপনার বর্তমান ফোল্ডারটি ইতিমধ্যে `tauhidibneamin/amar-gram` repository-র সঙ্গে যুক্ত থাকলে নতুন করে সংযোগ করবেন না।
 
-একবার GitHub repository-র সঙ্গে এই ফোল্ডার যুক্ত হয়ে গেলে পরবর্তী আপডেটের জন্য শুধু `update.bat` চালাতে হবে। এটি সর্বশেষ কোড নামাবে এবং প্রয়োজনীয় package install করবে।
+## Supabase ডেটাবেস (একবারের সেটআপ)
 
-প্রথমবার সংযোগের জন্য:
-
-1. GitHub-এ একটি **খালি (empty)** repository তৈরি করুন; README, license বা .gitignore দিয়ে initialize করবেন না।
-2. `connect-update.bat` চালান এবং GitHub repository-র HTTPS URL দিন, যেমন `https://github.com/USERNAME/amar-gram.git`।
-3. GitHub sign-in/credential prompt এলে নিজের GitHub account দিয়ে অনুমোদন করুন।
-4. এরপর থেকে `update.bat`-ই যথেষ্ট।
-
-এই সংযোগ একবারই করতে হবে। GitHub repository-তে নতুন সংস্করণ প্রকাশ করা হলে আপনার কম্পিউটারে `update.bat` চালিয়ে তা পাওয়া যাবে। Git ইনস্টল না থাকলে: https://git-scm.com/download/win
-
-## Supabase ডেটাবেস যুক্ত করা (একবার)
-
-1. Supabase-এ একটি project তৈরি করুন।
-2. SQL Editor-এ `supabase/migrations/001_init.sql`-এর সম্পূর্ণ SQL একবার চালান।
-3. `.env.example` কপি করে একই ফোল্ডারে `.env` নামে রাখুন।
-4. `.env`-এ Supabase Project URL ও anon/public key বসান:
+1. Supabase project তৈরি করুন।
+2. SQL Editor-এ `supabase/migrations/001_init.sql` একবার চালান।
+3. `.env.example` কপি করে `.env` বানিয়ে Project URL ও anon/public key বসান:
    - `VITE_SUPABASE_URL=...`
    - `VITE_SUPABASE_ANON_KEY=...`
-5. Development server বন্ধ করে আবার `start.bat` চালান।
-6. নিজের account তৈরি করার পর SQL Editor থেকে নিজের ইমেইল দিয়ে admin role দিন:
+4. SQL Editor-এ `supabase/SETUP_AFTER_001.sql`-এর সম্পূর্ণ SQL একবার চালান। এটি 002–011-এর কমিউনিটি মডিউল, RLS, storage, notifications, discussion ও reporting schema তৈরি করে।
+5. নিজের account তৈরি করে Global Admin role দিন:
    `update public.profiles set role='admin' where id=(select id from auth.users where email='YOUR_EMAIL');`
 
-**কখনোই** Supabase `service_role` key, database password বা অন্য secret `.env`-এর frontend variable-এ রাখবেন না বা কারও সঙ্গে শেয়ার করবেন না। `.env` Git-এ commit হয় না। ফোন নম্বর প্রকাশের সম্মতি database-এও যাচাই করা হয়।
+**গুরুত্বপূর্ণ:** `SETUP_AFTER_001.sql` সফলভাবে চালানো হয়ে থাকলে এটি আবার চালাবেন না। অতিরিক্ত ১৫টি বিভাগের জন্য আলাদা করে `supabase/migrations/012_expand_categories.sql` একবার চালাতে হবে। পুরোনো ডেটা মুছে না দিয়ে এটি category validation হালনাগাদ করে।
 
-## এই সংস্করণে
+কখনো Supabase `service_role` key বা database password frontend `.env`-এ রাখবেন না বা কারও সঙ্গে শেয়ার করবেন না। শুধু anon/public key ব্যবহার করুন।
 
-- Responsive home page, animated hero, scroll reveal, progress indicator, mobile navigation ও reduced-motion support
-- পনেরোটি তথ্য বিভাগ, সার্চ ও অনুমোদিত তথ্যের তালিকা
-- Email signup/login/password reset
-- তথ্য জমা, ফোন নম্বর প্রকাশে স্পষ্ট সম্মতি, admin approval/rejection
-- গ্রাম-নিরপেক্ষ ব্র্যান্ডিং; জমা দেওয়ার সময় নিজ গ্রামের নাম দেওয়া যায়
-- ভবিষ্যৎ কোড আপডেটের জন্য Git-based `update.bat`
+## এই সংস্করণের সুবিধা
 
-## নতুন কমিউনিটি মডিউল চালু করা (একবার)
+- Responsive home page, animated sections, mobile navigation ও reduced-motion support
+- ১৫টি বিষয়ভিত্তিক বিভাগ, সার্চ, village filter ও অনুমোদিত তথ্যের তালিকা
+- Email signup, login, password reset ও profile preferences
+- নিজের জমা দেওয়া তথ্য দেখা, অপেক্ষমাণ তথ্য সম্পাদনা এবং নিজের তথ্য মুছে ফেলা
+- Moderator/Admin review queue, village-specific moderation ও global admin dashboard
+- কৃষি খরচ, সম্ভাব্য আয়, লাভ-ক্ষতি ও break-even calculator
+- বহু-গ্রামের directory, village membership ও moderator assignment
+- মানচিত্রে ক্লিক/ট্যাপ করে পিন বসানো, পিন টেনে সরানো, GPS location এবং manual coordinates
+- অনুমোদিত ও অবস্থান প্রকাশে সম্মত সব তথ্যের interactive multi-marker map
+- Private image storage, image resizing ও metadata stripping; প্রকাশের আগে আলাদা consent
+- In-app notifications, moderated discussion/Q&A ও content reporting
+- PWA manifest/service-worker app shell
 
-আগের `001_init.sql` চালানো থাকলে এখন Supabase Dashboard → SQL Editor খুলে `supabase/SETUP_AFTER_001.sql` ফাইলের সম্পূর্ণ SQL একবারে চালান। এই একক ফাইলে 002–011-এর সব অতিরিক্ত schema, RLS policy, private image storage, multi-village, discussion, notification ও reporting setup ধারাবাহিকভাবে রয়েছে। আলাদা migration ফাইলগুলো version history ও ভবিষ্যৎ পরিবর্তনের জন্য রাখা হয়েছে।
+## প্রকাশ ও নিরাপত্তা সংক্রান্ত নোট
 
-SQL চালানোর আগে Supabase project-এর backup/export রাখা ভালো। স্ক্রিপ্টটি সফল হলে অতিরিক্ত SQL চালানোর প্রয়োজন নেই। কোনো error হলে একই স্ক্রিপ্ট বারবার না চালিয়ে error message যাচাই করুন।
-
-**গ্রাম প্রশাসন:** প্রথমে Global Admin হিসেবে `গ্রাম পরিচালনা` থেকে গ্রাম যোগ করুন। এরপর সদস্যের Supabase Auth UUID দিয়ে সেই গ্রামের Moderator/Admin নিয়োগ করুন।
-
-**ছবি ও মানচিত্র:** ছবি সর্বোচ্চ ৫ MB JPG/PNG/WebP; private Storage bucket-এ থাকে এবং অনুমোদনের পর signed URL দিয়ে দেখানো হয়। অবস্থান বা ছবি প্রকাশের আগে আলাদা সম্মতি দিতে হয়। অবস্থান যোগ করতে ব্রাউজারের Location permission লাগতে পারে।
-
-## অতিরিক্ত বিষয়ভিত্তিক বিভাগ চালু করা (একবার)
-
-নতুন মৎস্য, প্রাণিসম্পদ, শিক্ষা, কর্মসংস্থান, অবকাঠামো, সংস্কৃতি, দুর্যোগ প্রস্তুতি ও স্থানীয় জনসেবার বিভাগ চালু করতে Supabase SQL Editor-এ `supabase/migrations/012_expand_categories.sql` একবার চালান। এটি বিদ্যমান তথ্য মুছে না দিয়ে category validation-এ নতুন মানগুলো অনুমোদন করে।
-
-## এই আপডেটে যোগ হওয়া সুবিধা
-
-- নিজের জমা দেওয়া তথ্য ও অনুমোদনের অবস্থা দেখা
-- অপেক্ষমাণ তথ্য সম্পাদনা এবং নিজের তথ্য মুছে ফেলা
-- প্রশাসকের জন্য অপেক্ষমাণ/অনুমোদিত/বাতিল তথ্য আলাদা করে দেখা
-- কৃষি খরচ, বিক্রয় আয় ও সম্ভাব্য লাভ-ক্ষতির ক্যালকুলেটর
-- ইনস্টলযোগ্য PWA shell এবং মৌলিক offline app-shell cache
-- বহু-গ্রামের তালিকা, গ্রামভিত্তিক তথ্য ফিল্টার এবং Moderator/Admin নিয়োগ
-- সম্মতিসহ স্থানাঙ্ক, OpenStreetMap-ভিত্তিক কমিউনিটি মানচিত্র
-- ব্যক্তিগত Storage bucket-এ নিরাপদ ছবি আপলোড
-- তথ্য অনুমোদন/বাতিলে in-app notification
-- তথ্যের বিস্তারিত পাতায় moderated discussion / Q&A
-- অনুপযুক্ত বা ঝুঁকিপূর্ণ তথ্য রিপোর্ট এবং মডারেশন queue
-
-## গুরুত্বপূর্ণ সীমা
-
-এটি উন্নত করা প্রথম কার্যকর সংস্করণ, এখনো পূর্ণাঙ্গ production deployment নয়। বাস্তব login/data কাজ করতে Supabase project যুক্ত ও security policy পরীক্ষা করতে হবে। GitHub repository তৈরি ও প্রথমবার সংযোগ না করা পর্যন্ত স্বয়ংক্রিয় update কাজ করবে না। ব্রাউজার Push Notification (VAPID/সার্ভার সেটআপ প্রয়োজন), live multi-marker GIS, ছবি resize/EXIF stripping, advanced analytics এবং production hosting এখনও আলাদা কাজ। Supabase SQL migration 002–007 চালানো ছাড়া নতুন ডেটাবেস মডিউলগুলো কাজ করবে না।
+- GitHub Actions-এ TypeScript check ও production build চালানো হয়।
+- এটি এখনো কোনো public hosting provider-এ deploy করা হয়নি। Production URL, domain, hosting configuration এবং Supabase Auth redirect URLs আলাদাভাবে সেট করতে হবে।
+- মানচিত্র ও map tiles OpenStreetMap থেকে আসে; Leaflet library CDN থেকে লোড হয়। মানচিত্র ব্যবহারে internet connection প্রয়োজন।
+- Browser push notification (VAPID/server-side delivery), advanced GIS layers, live analytics ও formal security review এখনো অন্তর্ভুক্ত নয়।
+- Supabase-এর live project-এ সরাসরি প্রবেশ করে এই repository থেকে database operation পরীক্ষা করা হয়নি। SQL migration সফলভাবে চালানো এবং Auth redirect URL যাচাই করা project owner-এর প্রয়োজনীয় setup।
+- Supabase project-এ backup/export রেখে migration চালানো উত্তম।
