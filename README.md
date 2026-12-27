@@ -56,6 +56,7 @@
 5. `006_public_discussion_read.sql` — প্রকাশিত মন্তব্য সবার পড়ার অনুমতি।
 6. `007_privacy_and_realtime.sql` — ছবি ও অবস্থান প্রকাশের স্পষ্ট সম্মতি এবং নোটিফিকেশনের realtime publication।
 7. `008_backfill_existing_villages.sql` — আগের জমা দেওয়া গ্রামের নাম থেকে village directory তৈরি ও পুরোনো তথ্য যুক্ত করা।
+8. `009_account_profile_settings.sql` — নিজের প্রদর্শিত নাম ও পছন্দের গ্রাম পরিবর্তনের নিরাপদ অনুমতি।
 
 Migration চালানোর আগে Supabase project-এর backup/export রাখা ভালো। প্রতিটি SQL সফল হলে পরেরটি চালান। কোনো migration-এ error হলে একই migration বারবার না চালিয়ে error message যাচাই করুন।
 
