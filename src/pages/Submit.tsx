@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { db, categories } from "../lib/supabase";
 import MapPinPicker from "../components/MapPinPicker";
@@ -17,7 +17,7 @@ async function sanitizeImage(file:File):Promise<Blob>{
 export default function Submit({ session }: { session: Session | null }) {
  const [msg,setMsg]=useState(""),[category,setCategory]=useState(categories[0][0]),[busy,setBusy]=useState(false),[villages,setVillages]=useState<Village[]>([]),[villageId,setVillageId]=useState(""),[file,setFile]=useState<File|null>(null);
  const [latitude,setLatitude]=useState<number|null>(null),[longitude,setLongitude]=useState<number|null>(null);
- function locate(){if(!navigator.geolocation){setMsg("এই ব্রাউজারে অবস্থান সেবা নেই।");return;}setMsg("আপনার অবস্থান নেওয়া হচ্ছে…");navigator.geolocation.getCurrentPosition(position=>{if(latitudeRef.current)latitudeRef.current.value=String(position.coords.latitude);if(longitudeRef.current)longitudeRef.current.value=String(position.coords.longitude);setMsg("অবস্থান যুক্ত হয়েছে। প্রকাশের আগে তথ্য যাচাই করা হবে।");},()=>setMsg("অবস্থান পাওয়া যায়নি। ব্রাউজারে Location permission দিন অথবা স্থানাঙ্ক হাতে লিখুন।"),{enableHighAccuracy:true,timeout:12000,maximumAge:60000});}
+ function locate(){if(!navigator.geolocation){setMsg("এই ব্রাউজারে অবস্থান সেবা নেই।");return;}setMsg("আপনার অবস্থান নেওয়া হচ্ছে…");navigator.geolocation.getCurrentPosition(position=>{setLatitude(position.coords.latitude);setLongitude(position.coords.longitude);setMsg("অবস্থান যুক্ত হয়েছে। মানচিত্রে পিনটি দেখে নিন।");},()=>setMsg("অবস্থান পাওয়া যায়নি। ব্রাউজারে Location permission দিন অথবা মানচিত্রে জায়গা নির্বাচন করুন।"),{enableHighAccuracy:true,timeout:12000,maximumAge:60000});}
  const guidance:Record<string,string>={
   agriculture:"ফসলের নাম, জমির পরিমাণ, চাষের সময়, খরচ বা ফলনের অভিজ্ঞতা লিখুন।",
   seeds:"বীজের নাম/জাত, পরিমাণ, সংগ্রহের স্থান, মৌসুম ও বিনিময় বা বিক্রির তথ্য দিন।",
