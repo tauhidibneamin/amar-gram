@@ -7,6 +7,7 @@ import Submit from "../pages/Submit";
 import Calculator from "../pages/Calculator";
 import MyItems from "../pages/MyItems";
 import AdminDashboard from "../pages/AdminDashboard";
+import ItemDetail from "../pages/ItemDetail";
 
 const descriptions: Record<string, string> = {
   agriculture: "চাষাবাদের অভিজ্ঞতা, পরামর্শ ও মাঠের বাস্তব তথ্য",
@@ -102,6 +103,7 @@ export default function App() {
       : route === "calculator" ? <section className="inner-page"><a className="back-link" href="#">← হোমে ফিরুন</a><span className="eyebrow">ফসলের খরচ ও সম্ভাব্য আয়</span><h1>কৃষি হিসাব</h1><p className="page-intro">জমির পরিমাণ, উৎপাদন ও খরচ লিখে সম্ভাব্য লাভ-ক্ষতি হিসাব করুন। এটি আনুমানিক হিসাব—স্থানীয় বাজারদর ও বাস্তব খরচ অনুযায়ী তথ্য দিন।</p><Calculator /></section>
       : route === "submit" ? <section className="inner-page"><a className="back-link" href="#">← হোমে ফিরুন</a><span className="eyebrow">জ্ঞান ভাগ করে নিন</span><h1>নতুন তথ্য যোগ করুন</h1><p className="page-intro">আপনার জানা তথ্য লিখুন। যাচাইয়ের পর তা সবার জন্য প্রকাশিত হবে।</p><Submit session={session} /></section>
       : route === "admin" && admin ? <section className="inner-page"><a className="back-link" href="#">← হোমে ফিরুন</a><span className="eyebrow">পরিচালনা</span><h1>প্রশাসনিক ড্যাশবোর্ড</h1><p className="page-intro">কমিউনিটির জমা দেওয়া তথ্যের সারসংক্ষেপ ও যাচাইয়ের কাজ এখান থেকে পরিচালনা করুন।</p><AdminDashboard /><List key="admin" admin /></section>
+      : route.startsWith("item/") ? <section className="inner-page"><ItemDetail id={route.slice(5)} /></section>
       : cat ? <section className="inner-page"><a className="back-link" href="#">← সব বিভাগ</a><span className="eyebrow">আমাদের গ্রামের তথ্যভান্ডার</span><h1><span>{icons[cat[0]]}</span> {cat[1].replace(/^\S+\s/, "")}</h1><p className="page-intro">{descriptions[cat[0]]}</p><List key={cat[0]} category={cat[0]} /></section>
       : <section className="inner-page"><a className="back-link" href="#">← হোমে ফিরুন</a><h1>পাতাটি পাওয়া যায়নি</h1></section>}
 
