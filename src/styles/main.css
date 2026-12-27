@@ -350,3 +350,41 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .map-pin-status{margin:0;padding:8px 11px;background:#f3f7f0;border-radius:9px}
 .map-pin-picker .leaflet-container{font:inherit;z-index:0}
 @media(max-width:640px){.map-pin-canvas{height:300px}}
+
+
+/* Final navigation, scroll positioning and motion polish */
+:root{scroll-padding-top:104px}
+html{scroll-behavior:smooth}
+.site-header{position:sticky;top:0;z-index:70;isolation:isolate;background:rgba(255,254,250,.96);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 7px 24px rgba(29,70,46,.055)}
+.site-menu{top:calc(100% + 10px);right:16px;max-height:min(78vh,760px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;z-index:72}
+.menu-backdrop{z-index:68}
+.site-menu-section-label{padding:7px 0 2px;color:#71816f;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.site-menu-categories{padding-top:10px}
+.site-menu-grid a:focus-visible,.menu-toggle:focus-visible,.menu-close:focus-visible{outline:3px solid #8dbb76;outline-offset:3px}
+.site-menu-grid a:active{transform:scale(.985)}
+.inner-page{scroll-margin-top:112px;animation:page-enter .42s cubic-bezier(.2,.75,.25,1) both}
+.inner-page>h1{scroll-margin-top:112px}
+.section-block,.recent-section,.community-band{scroll-margin-top:112px}
+.back-to-top{z-index:55}
+.mobile-nav{z-index:65}
+@keyframes page-enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@media(min-width:761px){
+ .site-menu{width:min(620px,calc(100vw - 32px))}
+ .site-menu-categories{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ .site-header{min-height:70px}
+ .site-menu{position:fixed;top:78px;right:12px;left:12px;width:auto;max-height:calc(100dvh - 94px);padding:16px;border-radius:18px}
+ .site-menu-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .site-menu-categories{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .menu-backdrop{inset:70px 0 0}
+ .inner-page{padding-top:22px}
+}
+@media(max-width:380px){
+ .site-menu-grid,.site-menu-categories{grid-template-columns:1fr}
+ .site-menu{left:8px;right:8px;padding:13px}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
