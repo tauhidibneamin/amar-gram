@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
-import { db, categories, type Item } from "../lib/supabase";\nimport type { Session } from "@supabase/supabase-js";\nimport Discussion from "./Discussion";
+import { db, categories, type Item } from "../lib/supabase";
+import type { Session } from "@supabase/supabase-js";
+import Discussion from "./Discussion";
 export default function ItemDetail({ id, session }: { id: string; session: Session | null }) {
  const [item,setItem]=useState<Item|null>(null),[imageUrl,setImageUrl]=useState(""),[loading,setLoading]=useState(true),[message,setMessage]=useState("");
  useEffect(()=>{let active=true;async function load(){if(!db){setMessage("ডেটাবেস সংযোগ পাওয়া যায়নি।");setLoading(false);return;}const {data,error}=await db.from("submissions").select("*").eq("id",id).maybeSingle();if(!active)return;if(error||!data)setMessage("তথ্যটি পাওয়া যায়নি, অথবা এটি প্রকাশের অনুমতি নেই।");else{const row=data as Item;setItem(row);if(row.image_path){const {data:img}=await db.storage.from("submission-media").createSignedUrl(row.image_path,3600);if(active&&img?.signedUrl)setImageUrl(img.signedUrl);}}setLoading(false);}void load();return()=>{active=false}},[id]);
