@@ -1,0 +1,30 @@
+import { FormEvent, useState } from "react";
+import type { Session } from "@supabase/supabase-js";
+import { db, categories } from "../lib/supabase";
+
+export default function Submit({ session }: { session: Session | null }) {
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  if (!session) return <p className="card">তথ্য দিতে আগে <a href="#account">লগইন</a> করুন।</p>;
+  async function send(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget, f = new FormData(form);
+    const get = (k: string) => String(f.get(k) ?? "").trim();
+    if (get("contact") && !f.get("consent")) return setMsg("নম্বর প্রকাশের অনুমতিতে টিক দিন।");
+    setBusy(true);
+    const { error } = await db!.from("submissions").insert({ category: get("category"), village: get("village"), title: get("title"), body: get("body"), contact: get("contact") || null, contact_public_consent: Boolean(f.get("consent")) });
+    setBusy(false);
+    if (error) return setMsg("জমা হয়নি। সব ঘর ঠিক আছে কিনা দেখুন।");
+    form.reset(); setMsg("জমা হয়েছে। যাচাইয়ের পর দেখা যাবে।");
+  }
+  return <form className="card submit-card" onSubmit={send}>
+    <p className="form-hint">সঠিক ও যাচাইযোগ্য তথ্য দিন। জমা দেওয়ার পর প্রশাসকের অনুমোদন হলে প্রকাশিত হবে।</p>
+    <select name="category" aria-label="বিভাগ">{categories.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>
+    <input name="village" aria-label="গ্রাম" placeholder="গ্রামের নাম লিখুন" required maxLength={100} />
+    <input name="title" placeholder="শিরোনাম" aria-label="শিরোনাম" required maxLength={120} />
+    <textarea name="body" placeholder="বিবরণ" aria-label="বিবরণ" required maxLength={3000} />
+    <input name="contact" type="tel" placeholder="ফোন (ঐচ্ছিক)" aria-label="ফোন" maxLength={20} />
+    <label><input type="checkbox" name="consent" /> আমার দেওয়া ফোন নম্বরটি প্রকাশ্যে দেখানোর অনুমতি দিচ্ছি।</label>
+    <button className="form-submit" disabled={busy}>{busy ? "জমা হচ্ছে…" : "তথ্য জমা দিন"}</button><p role="status">{msg}</p>
+  </form>;
+}
