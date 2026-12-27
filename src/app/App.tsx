@@ -6,6 +6,7 @@ import Account from "../pages/Account";
 import Submit from "../pages/Submit";
 import Calculator from "../pages/Calculator";
 import MyItems from "../pages/MyItems";
+import AdminDashboard from "../pages/AdminDashboard";
 
 const descriptions: Record<string, string> = {
   agriculture: "চাষাবাদের অভিজ্ঞতা, পরামর্শ ও মাঠের বাস্তব তথ্য",
@@ -69,7 +70,7 @@ export default function App() {
       <a className="brand" href="#" aria-label="আমার গ্রাম হোম">
         <span className="brand-mark">🌿</span><span>আমার গ্রাম<small>গ্রামের তথ্য, মানুষের সহযোগিতা</small></span>
       </a>
-      <div className="header-links"><a href="#agriculture">কৃষি</a><a href="#plants">প্রকৃতি</a><a href="#questions">শিক্ষা</a><a href="#calculator">কৃষি হিসাব</a><a href="#my-items">আমার তথ্য</a><a className="header-cta" href="#submit">তথ্য যোগ করুন <span>↗</span></a></div>
+      <div className="header-links"><a href="#agriculture">কৃষি</a><a href="#plants">প্রকৃতি</a><a href="#questions">শিক্ষা</a><a href="#calculator">কৃষি হিসাব</a><a href="#my-items">আমার তথ্য</a>{admin && <a href="#admin">অ্যাডমিন</a>}<a className="header-cta" href="#submit">তথ্য যোগ করুন <span>↗</span></a></div>
     </header>
 
     <main id="main-content">
@@ -100,7 +101,7 @@ export default function App() {
       : route === "my-items" ? <section className="inner-page"><a className="back-link" href="#">← হোমে ফিরুন</a><span className="eyebrow">আপনার অবদান</span><h1>আমার জমা দেওয়া তথ্য</h1><p className="page-intro">আপনার জমা দেওয়া তথ্যের অবস্থা দেখুন। অপেক্ষমাণ তথ্য সম্পাদনা বা মুছে ফেলতে পারবেন।</p><MyItems session={session} /></section>
       : route === "calculator" ? <section className="inner-page"><a className="back-link" href="#">← হোমে ফিরুন</a><span className="eyebrow">ফসলের খরচ ও সম্ভাব্য আয়</span><h1>কৃষি হিসাব</h1><p className="page-intro">জমির পরিমাণ, উৎপাদন ও খরচ লিখে সম্ভাব্য লাভ-ক্ষতি হিসাব করুন। এটি আনুমানিক হিসাব—স্থানীয় বাজারদর ও বাস্তব খরচ অনুযায়ী তথ্য দিন।</p><Calculator /></section>
       : route === "submit" ? <section className="inner-page"><a className="back-link" href="#">← হোমে ফিরুন</a><span className="eyebrow">জ্ঞান ভাগ করে নিন</span><h1>নতুন তথ্য যোগ করুন</h1><p className="page-intro">আপনার জানা তথ্য লিখুন। যাচাইয়ের পর তা সবার জন্য প্রকাশিত হবে।</p><Submit session={session} /></section>
-      : route === "admin" && admin ? <section className="inner-page"><a className="back-link" href="#">← হোমে ফিরুন</a><span className="eyebrow">পরিচালনা</span><h1>অনুমোদনের অপেক্ষায়</h1><List key="admin" admin /></section>
+      : route === "admin" && admin ? <section className="inner-page"><a className="back-link" href="#">← হোমে ফিরুন</a><span className="eyebrow">পরিচালনা</span><h1>প্রশাসনিক ড্যাশবোর্ড</h1><p className="page-intro">কমিউনিটির জমা দেওয়া তথ্যের সারসংক্ষেপ ও যাচাইয়ের কাজ এখান থেকে পরিচালনা করুন।</p><AdminDashboard /><List key="admin" admin /></section>
       : cat ? <section className="inner-page"><a className="back-link" href="#">← সব বিভাগ</a><span className="eyebrow">আমাদের গ্রামের তথ্যভান্ডার</span><h1><span>{icons[cat[0]]}</span> {cat[1].replace(/^\S+\s/, "")}</h1><p className="page-intro">{descriptions[cat[0]]}</p><List key={cat[0]} category={cat[0]} /></section>
       : <section className="inner-page"><a className="back-link" href="#">← হোমে ফিরুন</a><h1>পাতাটি পাওয়া যায়নি</h1></section>}
 
