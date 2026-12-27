@@ -40,6 +40,7 @@ const icons: Record<string, string> = {
 
 export default function App() {
   const [route, setRoute] = useState(location.hash.slice(1));
+  const [menuOpen, setMenuOpen] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
   const [admin, setAdmin] = useState(false);
   const [canModerate, setCanModerate] = useState(false);
@@ -47,7 +48,7 @@ export default function App() {
   const [villages, setVillages] = useState<{id:string;name:string;district:string}[]>([]);
   const [selectedVillage, setSelectedVillage] = useState("");
   useEffect(() => {
-    const f = () => setRoute(location.hash.slice(1));
+    const f = () => { setRoute(location.hash.slice(1)); setMenuOpen(false); };
     addEventListener("hashchange", f);
     db?.auth.getSession().then(({ data }) => setSession(data.session));
     const sub = db?.auth.onAuthStateChange((_e, s) => setSession(s));
@@ -120,6 +121,17 @@ export default function App() {
         <a className="nav-register-link" href="#register">নিবন্ধন</a>
         <a className="header-cta" href="#submit">তথ্য যোগ করুন <span>↗</span></a>
       </nav>
+      <button className={"menu-toggle "+(menuOpen?"open":"")} type="button" aria-label={menuOpen?"মেনু বন্ধ করুন":"মেনু খুলুন"} aria-expanded={menuOpen} aria-controls="site-menu" onClick={()=>setMenuOpen(v=>!v)}><span></span><span></span><span></span><b>মেনু</b></button>
+      {menuOpen && <><button className="menu-backdrop" aria-label="মেনু বন্ধ করুন" onClick={()=>setMenuOpen(false)}></button><nav id="site-menu" className="site-menu" aria-label="সম্পূর্ণ ওয়েবসাইট মেনু">
+        <div className="site-menu-heading"><div><strong>আপনার গ্রামের সব সেবা</strong><small>প্রয়োজনীয় পাতা ও সুবিধা</small></div><button type="button" className="menu-close" onClick={()=>setMenuOpen(false)} aria-label="বন্ধ করুন">×</button></div>
+        <div className="site-menu-grid">
+          <a href="#">🏡 হোম</a><a href="#map">📍 গ্রামের মানচিত্র</a><a href="#categories">🗂️ সব বিভাগ</a><a href="#calculator">🧮 কৃষি হিসাব</a>
+          <a href="#submit">✍️ তথ্য যোগ করুন</a><a href="#register">🆕 নতুন নিবন্ধন</a><a href="#account">🔐 লগইন</a><a href="#my-items">📚 আমার জমা দেওয়া তথ্য</a>
+          <a href="#notifications">🔔 নোটিফিকেশন</a><a href="#questions">❓ প্রশ্ন ও শিক্ষা</a>
+          {canModerate && <a href="#admin">🛡️ তথ্য যাচাই</a>}{admin && <a href="#villages">🏘️ গ্রাম পরিচালনা</a>}
+        </div>
+        <div className="site-menu-footer">গ্রামের তথ্য • মানুষের সহযোগিতা</div>
+      </nav></>}
     </header>
 
     <main id="main-content">
@@ -164,6 +176,6 @@ export default function App() {
     </main>
     <footer className="site-footer"><a className="footer-brand" href="#">🌿 আমার গ্রাম</a><p>গ্রামের তথ্য, মানুষের সহযোগিতা</p><div><a href="#submit">তথ্য যোগ</a><a href="#account">অ্যাকাউন্ট</a><a href="#questions">প্রশ্ন ও শিক্ষা</a><a href="#calculator">কৃষি হিসাব</a><a href="#map">মানচিত্র</a><a href="#notifications">নোটিফিকেশন</a><a href="#my-items">আমার তথ্য</a></div><small>© {new Date().getFullYear()} আমার গ্রাম · গ্রামের তথ্য, মানুষের সহযোগিতা</small></footer>
     <button className="back-to-top" aria-label="উপরে যান" onClick={() => window.scrollTo({top:0,behavior:"smooth"})}>↑</button>
-    <nav className="mobile-nav"><a href="#" className={home ? "active" : ""}><span>⌂</span>হোম</a><a href="#submit" className={route==="submit" ? "active" : ""}><span>＋</span>তথ্য যোগ</a><a href="#account" className={route==="account" ? "active" : ""}><span>◉</span>অ্যাকাউন্ট</a><a href="#calculator" className={route==="calculator" ? "active" : ""}><span>৳</span>হিসাব</a><a href="#map" className={route==="map" ? "active" : ""}><span>⌖</span>মানচিত্র</a>{canModerate && <a href="#admin"><span>✓</span>যাচাই</a>}</nav>
+    <nav className="mobile-nav"><a href="#" className={home ? "active" : ""}><span>⌂</span>হোম</a><a href="#submit" className={route==="submit" ? "active" : ""}><span>＋</span>তথ্য যোগ</a><a href="#register" className={route==="register" || route==="account" ? "active" : ""}><span>◉</span>অ্যাকাউন্ট</a><a href="#calculator" className={route==="calculator" ? "active" : ""}><span>৳</span>হিসাব</a><a href="#map" className={route==="map" ? "active" : ""}><span>⌖</span>মানচিত্র</a>{canModerate && <a href="#admin"><span>✓</span>যাচাই</a>}</nav>
   </div>;
 }
