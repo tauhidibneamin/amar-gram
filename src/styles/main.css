@@ -405,3 +405,25 @@ html{scroll-behavior:smooth}
  .site-menu-grid,.site-menu-categories{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:360px){.site-menu-grid,.site-menu-categories{grid-template-columns:1fr}}
+
+
+/* Final header/menu geometry: menu opens below the entire sticky header */
+.site-header{position:sticky!important;top:0!important;z-index:100!important;isolation:isolate;overflow:visible!important;min-height:76px}
+.site-header>.brand,.site-header>.header-links,.site-header>.menu-toggle{position:relative;z-index:103}
+.menu-backdrop{position:fixed!important;inset:0!important;z-index:101!important;background:rgba(13,34,24,.48)!important;backdrop-filter:blur(2px)}
+.site-menu{position:absolute!important;top:calc(100% + 10px)!important;right:clamp(10px,2vw,26px)!important;left:auto!important;z-index:104!important;width:min(700px,calc(100vw - 28px))!important;max-height:calc(100dvh - 112px)!important;overflow-y:auto!important;overscroll-behavior:contain;border:1px solid #dce8d6!important;border-radius:20px!important;box-shadow:0 24px 70px rgba(13,42,27,.25)!important}
+.site-menu-heading{position:sticky;top:-20px;z-index:2;background:#fffefa;padding:8px 0 14px}
+.site-menu-grid a{min-width:0;overflow-wrap:anywhere}
+.site-menu-categories{grid-template-columns:repeat(3,minmax(0,1fr))}
+.site-menu-footer{padding-bottom:4px}
+:root{scroll-padding-top:124px}
+.inner-page,[id="categories"],.recent-section{scroll-margin-top:124px}
+@media(max-width:760px){
+ .site-header{min-height:72px;padding-top:env(safe-area-inset-top);padding-bottom:6px}
+ .site-menu{top:calc(100% + 8px)!important;right:10px!important;left:10px!important;width:auto!important;max-height:calc(100dvh - 104px - env(safe-area-inset-top))!important;padding:15px!important}
+ .site-menu-heading{top:-15px}
+ .site-menu-grid,.site-menu-categories{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .menu-backdrop{inset:0!important}
+}
+@media(max-width:380px){.site-menu-grid,.site-menu-categories{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.site-menu{animation:none!important}}
