@@ -7,13 +7,14 @@ export default function MyItems({ session }: { session: Session | null }) {
   const [editing, setEditing] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const userId = session?.user.id;
   const load = useCallback(async () => {
-    if (!db || !session) return;
+    if (!db || !userId) return;
     const { data, error } = await db.from("submissions").select("*")
-      .eq("user_id", session.user.id).order("created_at", { ascending: false }).limit(100);
+      .eq("user_id", userId).order("created_at", { ascending: false }).limit(100);
     if (error) setMessage("আপনার তথ্য আনা যায়নি। আবার চেষ্টা করুন।");
     else setItems((data ?? []) as Item[]);
-  }, [session]);
+  }, [userId]);
   useEffect(() => { void load(); }, [load]);
   if (!session) return <div className="card">নিজের জমা দেওয়া তথ্য দেখতে <a href="#account">লগইন</a> করুন।</div>;
 
@@ -27,7 +28,7 @@ export default function MyItems({ session }: { session: Session | null }) {
     if (!village || !title || !body) return setMessage("সব প্রয়োজনীয় ঘর পূরণ করুন।");
     setBusy(true); setMessage("");
     const { error } = await db!.from("submissions").update({category,village,title,body})
-      .eq("id", id).eq("user_id", session.user.id).eq("status", "pending");
+      .eq("id", id).eq("user_id", userId!).eq("status", "pending");
     setBusy(false);
     if (error) setMessage("সম্পাদনা সংরক্ষণ হয়নি। শুধু অপেক্ষমাণ তথ্য সম্পাদনা করা যায়।");
     else { setEditing(null); setMessage("পরিবর্তন সংরক্ষিত হয়েছে।"); await load(); }
