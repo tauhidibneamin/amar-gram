@@ -69,6 +69,10 @@ export default function App() {
       .then(({ data }) => setAdmin(data?.role === "admin"));
   }, [session]);
   useEffect(() => {
+    if (!db) return;
+    db.from("villages").select("id,name,district").order("name").then(({data}) => setVillages((data ?? []) as {id:string;name:string;district:string}[]));
+  }, []);
+  useEffect(() => {
     if (!db || !session) { setUnread(0); return; }
     const loadUnread = () => db.from("notifications").select("id", { count: "exact", head: true }).is("read_at", null)
       .then(({ count }) => setUnread(count ?? 0));
