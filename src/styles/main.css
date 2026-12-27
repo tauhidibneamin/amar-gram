@@ -265,3 +265,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .report-form button{justify-self:start;background:#965345}
 .report-hint{color:#7b8279;font-size:13px}.report-hint a{color:#39734a}
 .report-moderation,.report-card{display:grid;gap:12px}.report-card p{margin:0;white-space:pre-wrap}.report-card small{color:#778378}
+
+/* Keep expanded navigation usable at laptop and tablet widths */
+.site-header{min-width:0}
+.header-links{min-width:0;max-width:calc(100vw - 310px);overflow-x:auto;white-space:nowrap;scrollbar-width:none;gap:14px}
+.header-links::-webkit-scrollbar{display:none}
+.header-links>a:not(.header-cta){font-size:13px}
+.header-cta{padding:9px 13px;font-size:13px}
+.village-switcher{max-width:118px;min-width:100px}
+.mobile-village-filter{display:none}
+@media(max-width:640px){.mobile-village-filter{display:grid;grid-template-columns:1fr;gap:5px;margin:0 14px 22px;padding:12px 14px;border:1px solid #e4ebdf;border-radius:13px;background:#fff}.mobile-village-filter label{font-size:12px;font-weight:700;color:#647867}.mobile-village-filter select{width:100%;padding:8px;border:1px solid #dce6d7;border-radius:9px;background:#fbfcf9;color:#31563d}}
