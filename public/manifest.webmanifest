@@ -1,0 +1,12 @@
+{
+  "name": "আমার গ্রাম",
+  "short_name": "আমার গ্রাম",
+  "description": "গ্রামের তথ্য, মানুষের সহযোগিতা",
+  "lang": "bn",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f8f2",
+  "theme_color": "#174d36",
+  "icons": [{"src":"/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
