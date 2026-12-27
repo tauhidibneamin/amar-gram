@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { db, Item } from "../lib/supabase";
 
-export default function List({ category, admin }: { category?: string; admin?: boolean }) {
+export default function List({ category, admin, villageId }: { category?: string; admin?: boolean; villageId?: string }) {
   const [adminStatus, setAdminStatus] = useState<"pending" | "approved" | "rejected">("pending");
   const [items, setItems] = useState<Item[]>([]);
   const [q, setQ] = useState("");
@@ -11,12 +11,12 @@ export default function List({ category, admin }: { category?: string; admin?: b
     if (!db) { setError("ডেটাবেস সংযোগ পাওয়া যায়নি। .env সেটআপ পরীক্ষা করুন।"); setItems([]); setLoading(false); return; }
     setLoading(true);
     let query = db.from("submissions").select("*").eq("status", admin ? adminStatus : "approved").order("created_at", { ascending: false }).limit(100);
-    if (category) query = query.eq("category", category);
+    if (category) query = query.eq("category", category);\n    if (villageId) query = query.eq("village_id", villageId);
     const { data, error } = await query;
     setError(error ? "তথ্য আনা যায়নি। সংযোগ বা অনুমতি পরীক্ষা করে আবার চেষ্টা করুন।" : "");
     setItems(data ?? []);
     setLoading(false);
-  }, [category, admin, adminStatus]);
+  }, [category, admin, adminStatus, villageId]);
   useEffect(() => { load(); }, [load]);
   async function review(id: string, status: "pending" | "approved" | "rejected") {
     const { error } = await db!.from("submissions").update({ status }).eq("id", id);
