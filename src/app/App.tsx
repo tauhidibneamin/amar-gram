@@ -8,6 +8,9 @@ import Calculator from "../pages/Calculator";
 import MyItems from "../pages/MyItems";
 import AdminDashboard from "../pages/AdminDashboard";
 import ItemDetail from "../pages/ItemDetail";
+import VillageMap from "../pages/VillageMap";
+import Notifications from "../pages/Notifications";
+import VillageAdmin from "../pages/VillageAdmin";
 
 const descriptions: Record<string, string> = {
   agriculture: "চাষাবাদের অভিজ্ঞতা, পরামর্শ ও মাঠের বাস্তব তথ্য",
@@ -27,6 +30,7 @@ export default function App() {
   const [route, setRoute] = useState(location.hash.slice(1));
   const [session, setSession] = useState<Session | null>(null);
   const [admin, setAdmin] = useState(false);
+  const [unread, setUnread] = useState(0);
   useEffect(() => {
     const f = () => setRoute(location.hash.slice(1));
     addEventListener("hashchange", f);
@@ -62,6 +66,14 @@ export default function App() {
     if (db && session) db.from("profiles").select("role").eq("id", session.user.id).single()
       .then(({ data }) => setAdmin(data?.role === "admin"));
   }, [session]);
+  useEffect(() => {
+    if (!db || !session) { setUnread(0); return; }
+    const loadUnread = () => db.from("notifications").select("id", { count: "exact", head: true }).is("read_at", null)
+      .then(({ count }) => setUnread(count ?? 0));
+    void loadUnread();
+    const channel = db.channel("user-notifications").on("postgres_changes", { event: "*", schema: "public", table: "notifications", filter: "user_id=eq." + session.user.id }, () => void loadUnread()).subscribe();
+    return () => { void db.removeChannel(channel); };
+  }, [session]);
   const cat = categories.find(c => c[0] === route);
   const home = !route;
   return <div className="site-shell">
@@ -71,7 +83,7 @@ export default function App() {
       <a className="brand" href="#" aria-label="আমার গ্রাম হোম">
         <span className="brand-mark">🌿</span><span>আমার গ্রাম<small>গ্রামের তথ্য, মানুষের সহযোগিতা</small></span>
       </a>
-      <div className="header-links"><a href="#agriculture">কৃষি</a><a href="#plants">প্রকৃতি</a><a href="#questions">শিক্ষা</a><a href="#calculator">কৃষি হিসাব</a><a href="#my-items">আমার তথ্য</a>{admin && <a href="#admin">অ্যাডমিন</a>}<a className="header-cta" href="#submit">তথ্য যোগ করুন <span>↗</span></a></div>
+      <div className="header-links"><a href="#agriculture">কৃষি</a><a href="#plants">প্রকৃতি</a><a href="#questions">শিক্ষা</a><a href="#calculator">কৃষি হিসাব</a><a href="#map">মানচিত্র</a><a href="#notifications">নোটিশ{unread>0?" ("+unread+")":""}</a><a href="#my-items">আমার তথ্য</a>{admin && <><a href="#villages">গ্রাম পরিচালনা</a><a href="#admin">অ্যাডমিন</a></>}<a className="header-cta" href="#submit">তথ্য যোগ করুন <span>↗</span></a></div>
     </header>
 
     <main id="main-content">
@@ -100,7 +112,7 @@ export default function App() {
       <section className="recent-section"><div className="section-heading"><div><span className="eyebrow">কমিউনিটির নতুন সংযোজন</span><h2>সাম্প্রতিক তথ্য</h2><p>অনুমোদিত তথ্যগুলো এখানে দেখা যাবে।</p></div><a className="text-btn" href="#submit">নতুন তথ্য যোগ করুন ↗</a></div><List key="home" /></section>
     </> : route === "account" ? <section className="inner-page"><a className="back-link" href="#">← হোমে ফিরুন</a><span className="eyebrow">কমিউনিটির সঙ্গে যুক্ত হোন</span><h1>আপনার অ্যাকাউন্ট</h1><p className="page-intro">লগইন করে গ্রামের তথ্য যোগ করুন ও নিজের অবদান পরিচালনা করুন।</p><Account session={session} /></section>
       : route === "my-items" ? <section className="inner-page"><a className="back-link" href="#">← হোমে ফিরুন</a><span className="eyebrow">আপনার অবদান</span><h1>আমার জমা দেওয়া তথ্য</h1><p className="page-intro">আপনার জমা দেওয়া তথ্যের অবস্থা দেখুন। অপেক্ষমাণ তথ্য সম্পাদনা বা মুছে ফেলতে পারবেন।</p><MyItems session={session} /></section>
-      : route === "calculator" ? <section className="inner-page"><a className="back-link" href="#">← হোমে ফিরুন</a><span className="eyebrow">ফসলের খরচ ও সম্ভাব্য আয়</span><h1>কৃষি হিসাব</h1><p className="page-intro">জমির পরিমাণ, উৎপাদন ও খরচ লিখে সম্ভাব্য লাভ-ক্ষতি হিসাব করুন। এটি আনুমানিক হিসাব—স্থানীয় বাজারদর ও বাস্তব খরচ অনুযায়ী তথ্য দিন।</p><Calculator /></section>
+      : route === "map" ? <section className="inner-page"><a className="back-link" href="#">← হোমে ফিরুন</a><span className="eyebrow">স্থানভিত্তিক তথ্য</span><h1>গ্রামের মানচিত্র</h1><VillageMap /></section>\n      : route === "notifications" ? <section className="inner-page"><a className="back-link" href="#">← হোমে ফিরুন</a><span className="eyebrow">আপনার আপডেট</span><h1>নোটিফিকেশন</h1><Notifications session={session} /></section>\n      : route === "villages" && admin ? <section className="inner-page"><a className="back-link" href="#admin">← অ্যাডমিনে ফিরুন</a><span className="eyebrow">কমিউনিটি সেটআপ</span><h1>গ্রাম পরিচালনা</h1><VillageAdmin /></section>\n      : route === "calculator" ? <section className="inner-page"><a className="back-link" href="#">← হোমে ফিরুন</a><span className="eyebrow">ফসলের খরচ ও সম্ভাব্য আয়</span><h1>কৃষি হিসাব</h1><p className="page-intro">জমির পরিমাণ, উৎপাদন ও খরচ লিখে সম্ভাব্য লাভ-ক্ষতি হিসাব করুন। এটি আনুমানিক হিসাব—স্থানীয় বাজারদর ও বাস্তব খরচ অনুযায়ী তথ্য দিন।</p><Calculator /></section>
       : route === "submit" ? <section className="inner-page"><a className="back-link" href="#">← হোমে ফিরুন</a><span className="eyebrow">জ্ঞান ভাগ করে নিন</span><h1>নতুন তথ্য যোগ করুন</h1><p className="page-intro">আপনার জানা তথ্য লিখুন। যাচাইয়ের পর তা সবার জন্য প্রকাশিত হবে।</p><Submit session={session} /></section>
       : route === "admin" && admin ? <section className="inner-page"><a className="back-link" href="#">← হোমে ফিরুন</a><span className="eyebrow">পরিচালনা</span><h1>প্রশাসনিক ড্যাশবোর্ড</h1><p className="page-intro">কমিউনিটির জমা দেওয়া তথ্যের সারসংক্ষেপ ও যাচাইয়ের কাজ এখান থেকে পরিচালনা করুন।</p><AdminDashboard /><List key="admin" admin /></section>
       : route.startsWith("item/") ? <section className="inner-page"><ItemDetail id={route.slice(5)} /></section>
@@ -108,8 +120,8 @@ export default function App() {
       : <section className="inner-page"><a className="back-link" href="#">← হোমে ফিরুন</a><h1>পাতাটি পাওয়া যায়নি</h1></section>}
 
     </main>
-    <footer className="site-footer"><a className="footer-brand" href="#">🌿 আমার গ্রাম</a><p>গ্রামের তথ্য, মানুষের সহযোগিতা</p><div><a href="#submit">তথ্য যোগ</a><a href="#account">অ্যাকাউন্ট</a><a href="#questions">প্রশ্ন ও শিক্ষা</a><a href="#calculator">কৃষি হিসাব</a><a href="#my-items">আমার তথ্য</a></div><small>© {new Date().getFullYear()} আমার গ্রাম · গ্রামের তথ্য, মানুষের সহযোগিতা</small></footer>
+    <footer className="site-footer"><a className="footer-brand" href="#">🌿 আমার গ্রাম</a><p>গ্রামের তথ্য, মানুষের সহযোগিতা</p><div><a href="#submit">তথ্য যোগ</a><a href="#account">অ্যাকাউন্ট</a><a href="#questions">প্রশ্ন ও শিক্ষা</a><a href="#calculator">কৃষি হিসাব</a><a href="#map">মানচিত্র</a><a href="#notifications">নোটিফিকেশন</a><a href="#my-items">আমার তথ্য</a></div><small>© {new Date().getFullYear()} আমার গ্রাম · গ্রামের তথ্য, মানুষের সহযোগিতা</small></footer>
     <button className="back-to-top" aria-label="উপরে যান" onClick={() => window.scrollTo({top:0,behavior:"smooth"})}>↑</button>
-    <nav className="mobile-nav"><a href="#" className={home ? "active" : ""}><span>⌂</span>হোম</a><a href="#submit" className={route==="submit" ? "active" : ""}><span>＋</span>তথ্য যোগ</a><a href="#account" className={route==="account" ? "active" : ""}><span>◉</span>অ্যাকাউন্ট</a><a href="#calculator" className={route==="calculator" ? "active" : ""}><span>৳</span>হিসাব</a>{admin && <a href="#admin"><span>✓</span>যাচাই</a>}</nav>
+    <nav className="mobile-nav"><a href="#" className={home ? "active" : ""}><span>⌂</span>হোম</a><a href="#submit" className={route==="submit" ? "active" : ""}><span>＋</span>তথ্য যোগ</a><a href="#account" className={route==="account" ? "active" : ""}><span>◉</span>অ্যাকাউন্ট</a><a href="#calculator" className={route==="calculator" ? "active" : ""}><span>৳</span>হিসাব</a><a href="#map" className={route==="map" ? "active" : ""}><span>⌖</span>মানচিত্র</a>{admin && <a href="#admin"><span>✓</span>যাচাই</a>}</nav>
   </div>;
 }
