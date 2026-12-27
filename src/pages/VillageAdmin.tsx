@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { db } from "../lib/supabase";
-type Village={id:string;name:string;district:string;upazila:string;slug:string;description:string};\ntype Member={village_id:string;user_id:string;role:string};
+type Village={id:string;name:string;district:string;upazila:string;slug:string;description:string};
+type Member={village_id:string;user_id:string;role:string};
 export default function VillageAdmin(){
  const [rows,setRows]=useState<Village[]>([]),[members,setMembers]=useState<Member[]>([]),[message,setMessage]=useState(""),[busy,setBusy]=useState(false);
  const load=useCallback(async()=>{if(!db)return;const {data,error}=await db.from("villages").select("*").order("name");if(error)setMessage("গ্রামের তালিকা পাওয়া যায়নি। migration 002 চালান এবং Admin account দিয়ে প্রবেশ করুন।");else{setRows((data??[]) as Village[]);const result=await db.from("village_members").select("village_id,user_id,role").order("created_at",{ascending:false});setMembers((result.data??[]) as Member[]);setMessage(result.error?"গ্রাম এসেছে, তবে সদস্য তালিকা পাওয়া যায়নি।":"");}},[]);
