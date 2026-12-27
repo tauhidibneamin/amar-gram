@@ -11,7 +11,8 @@ export default function List({ category, admin, villageId }: { category?: string
     if (!db) { setError("ডেটাবেস সংযোগ পাওয়া যায়নি। .env সেটআপ পরীক্ষা করুন।"); setItems([]); setLoading(false); return; }
     setLoading(true);
     let query = db.from("submissions").select("*").eq("status", admin ? adminStatus : "approved").order("created_at", { ascending: false }).limit(100);
-    if (category) query = query.eq("category", category);\n    if (villageId) query = query.eq("village_id", villageId);
+    if (category) query = query.eq("category", category);
+    if (villageId) query = query.eq("village_id", villageId);
     const { data, error } = await query;
     setError(error ? "তথ্য আনা যায়নি। সংযোগ বা অনুমতি পরীক্ষা করে আবার চেষ্টা করুন।" : "");
     setItems(data ?? []);
