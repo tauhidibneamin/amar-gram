@@ -10,11 +10,12 @@ export default function AdminDashboard() {
   const [message, setMessage] = useState("");
 
   const refresh = useCallback(async () => {
-    if (!db) { setMessage("ডেটাবেস সংযোগ পাওয়া যায়নি।"); setLoading(false); return; }
+    const client = db;
+    if (!client) { setMessage("ডেটাবেস সংযোগ পাওয়া যায়নি।"); setLoading(false); return; }
     setLoading(true);
     const statuses = ["pending", "approved", "rejected"] as const;
     const results = await Promise.all(statuses.map(status =>
-      db.from("submissions").select("id", { count: "exact", head: true }).eq("status", status)
+      client.from("submissions").select("id", { count: "exact", head: true }).eq("status", status)
     ));
     const failed = results.some(result => result.error);
     if (failed) setMessage("পরিসংখ্যান আনা যায়নি। ডেটাবেস নীতি ও সংযোগ পরীক্ষা করুন।");
