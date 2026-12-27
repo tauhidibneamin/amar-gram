@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import type { FormEvent } from "react";
 
 declare global { interface Window { L?: any; __amarGramLeaflet?: Promise<void>; } }
 type Props = { latitude: number | null; longitude: number | null; onChange: (latitude: number, longitude: number) => void };
@@ -71,7 +72,7 @@ export default function MapPinPicker({ latitude, longitude, onChange }: Props) {
     map.current.setView([latitude,longitude],Math.max(map.current.getZoom(),15));
   },[latitude,longitude]);
 
-  async function searchPlace(e?:React.FormEvent){
+  async function searchPlace(e?:FormEvent){
     e?.preventDefault();const term=query.trim();if(term.length<2){setStatus("কমপক্ষে ২টি অক্ষর লিখে স্থান খুঁজুন।");return;}
     setSearching(true);setStatus("স্থান খোঁজা হচ্ছে…");setResults([]);
     try{const response=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=bd&q="+encodeURIComponent(term),{headers:{Accept:"application/json"}});
