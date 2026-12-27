@@ -105,7 +105,8 @@ export default function App() {
       <div className="header-links"><select className="village-switcher" aria-label="গ্রাম নির্বাচন" value={selectedVillage} onChange={e=>setSelectedVillage(e.target.value)}><option value="">সব গ্রামের তথ্য</option>{villages.map(v=><option key={v.id} value={v.id}>{v.name}{v.district?" · "+v.district:""}</option>)}</select><a href="#agriculture">কৃষি</a><a href="#plants">প্রকৃতি</a><a href="#questions">শিক্ষা</a><a href="#calculator">কৃষি হিসাব</a><a href="#map">মানচিত্র</a><a href="#notifications">নোটিশ{unread>0?" ("+unread+")":""}</a><a href="#my-items">আমার তথ্য</a>{admin && <a href="#villages">গ্রাম পরিচালনা</a>}{canModerate && <><a href="#admin">তথ্য যাচাই</a><a href="#discussions">মন্তব্য যাচাই</a><a href="#reports">রিপোর্ট</a></>}{admin && <a href="#admin">অ্যাডমিন</a>}<a className="header-cta" href="#submit">তথ্য যোগ করুন <span>↗</span></a></div>
     </header>
 
-    <main id="main-content">\n    <div className="mobile-village-filter"><label htmlFor="mobile-village-select">আপনার গ্রামের তথ্য দেখুন</label><select id="mobile-village-select" value={selectedVillage} onChange={e=>setSelectedVillage(e.target.value)}><option value="">সব গ্রামের তথ্য</option>{villages.map(v=><option key={v.id} value={v.id}>{v.name}{v.district?" · "+v.district:""}</option>)}</select></div>
+    <main id="main-content">
+    <div className="mobile-village-filter"><label htmlFor="mobile-village-select">আপনার গ্রামের তথ্য দেখুন</label><select id="mobile-village-select" value={selectedVillage} onChange={e=>setSelectedVillage(e.target.value)}><option value="">সব গ্রামের তথ্য</option>{villages.map(v=><option key={v.id} value={v.id}>{v.name}{v.district?" · "+v.district:""}</option>)}</select></div>
     {home ? <>
       <section className="hero">
         <div className="hero-copy">
