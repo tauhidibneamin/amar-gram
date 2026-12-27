@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { db } from "../lib/supabase";
+import "../styles/map.css";
 
 declare global {
   interface Window { L?: any; __amarGramLeaflet?: Promise<void>; }
