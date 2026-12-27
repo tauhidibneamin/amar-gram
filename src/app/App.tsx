@@ -21,11 +21,21 @@ const descriptions: Record<string, string> = {
   waste: "বর্জ্য ব্যবস্থাপনা ও পরিচ্ছন্ন পরিবেশের উদ্যোগ",
   market: "স্থানীয় বাজারদর, পণ্য ও পুনর্ব্যবহারের তথ্য",
   services: "কৃষিযন্ত্র ভাড়া, কারিগর ও প্রয়োজনীয় স্থানীয় সেবা",
-  questions: "শেখা, জানাশোনা ও একে অন্যের প্রশ্নের উত্তর"
+  questions: "শেখা, জানাশোনা ও একে অন্যের প্রশ্নের উত্তর",
+  fisheries: "মাছ চাষ, পুকুর ব্যবস্থাপনা ও জলজ সম্পদের তথ্য",
+  livestock: "গবাদিপশু, হাঁস-মুরগি ও প্রাণিস্বাস্থ্য বিষয়ে অভিজ্ঞতা",
+  education: "পড়াশোনা, বৃত্তি, প্রশিক্ষণ ও দক্ষতা উন্নয়ন",
+  jobs: "স্থানীয় কাজ, চাকরি, প্রশিক্ষণ ও উদ্যোক্তা হওয়ার সুযোগ",
+  infrastructure: "রাস্তা, সেতু, পানি, বিদ্যুৎ ও জনপরিকাঠামোর তথ্য",
+  culture: "স্থানীয় ইতিহাস, উৎসব, লোকজ জ্ঞান ও ঐতিহ্য",
+  disaster: "বন্যা, ঘূর্ণিঝড় ও দুর্যোগের প্রস্তুতি ও সহায়তার তথ্য",
+  "public-services": "স্থানীয় সরকারি সেবা, স্বাস্থ্যকেন্দ্র ও জরুরি যোগাযোগ"
 };
 const icons: Record<string, string> = {
   agriculture: "🌾", seeds: "🌱", plants: "🌳", waste: "♻️",
-  market: "🧺", services: "🛠️", questions: "📚"
+  market: "🧺", services: "🛠️", questions: "📚", fisheries: "🐟",
+  livestock: "🐄", education: "🎓", jobs: "💼", infrastructure: "🏗️",
+  culture: "🎭", disaster: "🌀", "public-services": "🏥"
 };
 
 export default function App() {
