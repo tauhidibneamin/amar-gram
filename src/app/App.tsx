@@ -68,10 +68,11 @@ export default function App() {
   useEffect(() => {
     setAdmin(false); setCanModerate(false);
     if (!db || !session) return;
-    db.from("profiles").select("role").eq("id", session.user.id).single()
+    db.from("profiles").select("role,default_village_id").eq("id", session.user.id).single()
       .then(({ data }) => {
         const globalAdmin = data?.role === "admin";
         setAdmin(globalAdmin);
+        if (data?.default_village_id) setSelectedVillage(current => current || data.default_village_id);
         if (globalAdmin) setCanModerate(true);
         else db?.from("village_members").select("role").eq("user_id", session.user.id).in("role", ["moderator","admin"])
           .then(({ data: memberships }) => setCanModerate((memberships ?? []).length > 0));
