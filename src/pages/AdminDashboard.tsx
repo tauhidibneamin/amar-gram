@@ -51,7 +51,7 @@ export default function AdminDashboard() {
         <span>{label}</span><strong>{loading ? "—" : value.toLocaleString("bn-BD")}</strong>
       </article>)}
     </div>
-    <div className="admin-overview-note"><span>🏡</span><p><strong>{loading ? "—" : villages.toLocaleString("bn-BD")}টি</strong> গ্রামের তথ্য পাওয়া গেছে (সর্বোচ্চ ১,০০০টি সাম্প্রতিক রেকর্ড থেকে গণনা)।</p></div>
+    <div className="admin-overview-note"><span>🏡</span><p><strong>{loading ? "—" : villages.toLocaleString("bn-BD")}টি</strong> গ্রাম ডেটাবেজে নিবন্ধিত আছে।</p></div>
     <div className="admin-shortcuts">
       <a href="#admin">তথ্য যাচাই করুন <span>↓</span></a>
       <a href="#agriculture">প্রকাশিত তথ্য দেখুন <span>↗</span></a>
