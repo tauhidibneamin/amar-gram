@@ -48,12 +48,26 @@ export default function App() {
   const [villages, setVillages] = useState<{id:string;name:string;district:string}[]>([]);
   const [selectedVillage, setSelectedVillage] = useState("");
   useEffect(() => {
-    const f = () => { setRoute(location.hash.slice(1)); setMenuOpen(false); };
+    const f = () => {
+      const nextRoute = location.hash.slice(1);
+      setRoute(nextRoute);
+      setMenuOpen(false);
+      // Keep native in-page anchors working; start new pages at the top.
+      if (!nextRoute || !document.getElementById(nextRoute)) window.scrollTo(0, 0);
+    };
     addEventListener("hashchange", f);
     db?.auth.getSession().then(({ data }) => setSession(data.session));
     const sub = db?.auth.onAuthStateChange((_e, s) => setSession(s));
     return () => { removeEventListener("hashchange", f); sub?.data.subscription.unsubscribe(); };
   }, []);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [menuOpen]);
   useEffect(() => {
     const updateProgress = () => {
       const max = document.documentElement.scrollHeight - window.innerHeight;
@@ -159,7 +173,13 @@ export default function App() {
       </section>
       <section className="community-band"><div><span className="eyebrow">আপনার অংশগ্রহণই সবচেয়ে গুরুত্বপূর্ণ</span><h2>আপনার জানা তথ্য<br/>হতে পারে সবার উপকারে।</h2><p>কৃষির অভিজ্ঞতা, বীজের খোঁজ কিংবা স্থানীয় কোনো সেবা—ছোট তথ্যও বড় কাজে আসে।</p><a className="light-btn" href="#submit">তথ্য শেয়ার করুন <span>↗</span></a></div><div className="community-visual"><div className="circle circle-a">🌾</div><div className="circle circle-b">🤝</div><div className="circle circle-c">🌿</div><div className="community-sun"></div></div></section>
       <section className="recent-section"><div className="section-heading"><div><span className="eyebrow">কমিউনিটির নতুন সংযোজন</span><h2>সাম্প্রতিক তথ্য</h2><p>অনুমোদিত তথ্যগুলো এখানে দেখা যাবে।</p></div><a className="text-btn" href="#submit">নতুন তথ্য যোগ করুন ↗</a></div><List key={"home-"+selectedVillage} villageId={selectedVillage || undefined} /></section>
-    </> : (route === "account" || route === "register") ? <section className="inner-page"><a className="back-link" href="#">← হোমে ফিরুন</a><span className="eyebrow">কমিউনিটির সঙ্গে যুক্ত হোন</span><h1>আপনার অ্যাকাউন্ট</h1><p className="page-intro">লগইন করে গ্রামের তথ্য যোগ করুন ও নিজের অবদান পরিচালনা করুন।</p><Account session={session} initialMode={route === "register" ? "signup" : "login"} /></section>
+    </> : route === "categories" ? <section className="inner-page">
+      <a className="back-link" href="#">← হোমে ফিরুন</a>
+      <span className="eyebrow">একসঙ্গে গড়ে তুলি</span>
+      <h1>গ্রামের সব বিভাগ</h1>
+      <p className="page-intro">কৃষি, শিক্ষা, পরিবেশ, স্থানীয় সেবা ও কমিউনিটির প্রয়োজনীয় তথ্য বিষয়ভিত্তিকভাবে খুঁজুন।</p>
+      <div className="category-grid">{categories.map(([k, n], index) => <a className="category-card" key={k} href={"#" + k} style={{animationDelay:`${index*65}ms`}}><span className="category-icon">{icons[k]}</span><span className="category-title">{n.replace(/^\\S+\\s/, "")}</span><span className="category-desc">{descriptions[k]}</span><span className="card-arrow">↗</span></a>)}</div>
+    </section> : (route === "account" || route === "register") ? <section className="inner-page"><a className="back-link" href="#">← হোমে ফিরুন</a><span className="eyebrow">কমিউনিটির সঙ্গে যুক্ত হোন</span><h1>আপনার অ্যাকাউন্ট</h1><p className="page-intro">লগইন করে গ্রামের তথ্য যোগ করুন ও নিজের অবদান পরিচালনা করুন।</p><Account session={session} initialMode={route === "register" ? "signup" : "login"} /></section>
       : route === "my-items" ? <section className="inner-page"><a className="back-link" href="#">← হোমে ফিরুন</a><span className="eyebrow">আপনার অবদান</span><h1>আমার জমা দেওয়া তথ্য</h1><p className="page-intro">আপনার জমা দেওয়া তথ্যের অবস্থা দেখুন। অপেক্ষমাণ তথ্য সম্পাদনা বা মুছে ফেলতে পারবেন।</p><MyItems session={session} /></section>
       : route === "map" ? <section className="inner-page"><a className="back-link" href="#">← হোমে ফিরুন</a><span className="eyebrow">স্থানভিত্তিক তথ্য</span><h1>গ্রামের মানচিত্র</h1><VillageMap villageId={selectedVillage || undefined} /></section>
       : route === "notifications" ? <section className="inner-page"><a className="back-link" href="#">← হোমে ফিরুন</a><span className="eyebrow">আপনার আপডেট</span><h1>নোটিফিকেশন</h1><Notifications session={session} /></section>
