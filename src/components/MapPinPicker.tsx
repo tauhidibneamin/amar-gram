@@ -69,7 +69,15 @@ export default function MapPinPicker({ latitude, longitude, onChange }: Props) {
   }, []);
 
   useEffect(() => {
-    if (!map.current || latitude === null || longitude === null) return;
+    if (!map.current) return;
+    if (latitude === null || longitude === null) {
+      if (marker.current) {
+        map.current.removeLayer(marker.current);
+        marker.current = null;
+      }
+      setStatus("কোনো স্থান নির্বাচন করা হয়নি। মানচিত্রে ক্লিক করে পিন বসান।");
+      return;
+    }
     map.current.setView([latitude, longitude], Math.max(map.current.getZoom(), 15));
     if (marker.current) marker.current.setLatLng([latitude, longitude]);
   }, [latitude, longitude]);
