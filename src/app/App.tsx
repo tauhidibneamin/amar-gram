@@ -29,13 +29,16 @@ const descriptions: Record<string, string> = {
   infrastructure: "রাস্তা, সেতু, পানি, বিদ্যুৎ ও জনপরিকাঠামোর তথ্য",
   culture: "স্থানীয় ইতিহাস, উৎসব, লোকজ জ্ঞান ও ঐতিহ্য",
   disaster: "বন্যা, ঘূর্ণিঝড় ও দুর্যোগের প্রস্তুতি ও সহায়তার তথ্য",
-  "public-services": "স্থানীয় সরকারি সেবা, স্বাস্থ্যকেন্দ্র ও জরুরি যোগাযোগ"
+  "public-services": "স্থানীয় সরকারি সেবা, স্বাস্থ্যকেন্দ্র ও জরুরি যোগাযোগ",
+  "lost-found": "হারানো ও পাওয়া জিনিসের নিরাপদ, যাচাইকৃত বিজ্ঞপ্তি",
+  tourism: "গ্রামের দর্শনীয় স্থান, যাতায়াত ও ভ্রমণ-তথ্য",
+  travelogues: "স্থানীয় মানুষের ভ্রমণ অভিজ্ঞতা, ছবি ও ভ্লগ"
 };
 const icons: Record<string, string> = {
   agriculture: "🌾", seeds: "🌱", plants: "🌳", waste: "♻️",
   market: "🧺", services: "🛠️", questions: "📚", fisheries: "🐟",
   livestock: "🐄", education: "🎓", jobs: "💼", infrastructure: "🏗️",
-  culture: "🎭", disaster: "🌀", "public-services": "🏥"
+  culture: "🎭", disaster: "🌀", "public-services": "🏥", "lost-found": "🔎", tourism: "🧭", travelogues: "🎥"
 };
 
 export default function App() {
@@ -55,9 +58,14 @@ export default function App() {
       // Keep native in-page anchors working; start new pages at the top.
       // Let React render the destination first. Preserve real in-page anchors;
       // route-only hashes should open the new page at its top.
-      window.requestAnimationFrame(() => {
-        if (nextRoute && !document.getElementById(nextRoute)) window.scrollTo({ top: 0, behavior: "auto" });
-      });
+      window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+        const header = document.querySelector(".site-header") as HTMLElement | null;
+        const target = nextRoute ? document.getElementById(nextRoute) : null;
+        if (target) {
+          const top = target.getBoundingClientRect().top + window.scrollY - (header?.getBoundingClientRect().height ?? 0) - 18;
+          window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+        } else window.scrollTo({ top: 0, behavior: "auto" });
+      }));
     };
     addEventListener("hashchange", f);
     db?.auth.getSession().then(({ data }) => setSession(data.session));
@@ -144,7 +152,7 @@ export default function App() {
         <div className="site-menu-heading"><div><strong>আপনার গ্রামের সব সেবা</strong><small>প্রয়োজনীয় পাতা ও সুবিধা</small></div><button type="button" className="menu-close" onClick={()=>setMenuOpen(false)} aria-label="বন্ধ করুন">×</button></div>
         <div className="site-menu-grid">
           <a href="#">🏡 হোম</a><a href="#map">📍 গ্রামের মানচিত্র</a><a href="#categories">🗂️ সব বিভাগ</a><a href="#calculator">🧮 কৃষি হিসাব</a>
-          <a href="#submit">✍️ তথ্য যোগ করুন</a><a href="#register">🆕 নতুন নিবন্ধন</a><a href="#account">🔐 লগইন</a><a href="#my-items">📚 আমার জমা দেওয়া তথ্য</a>
+          <a href="#submit">✍️ তথ্য যোগ করুন</a><a href="#lost-found">🔎 হারানো-পাওয়া</a><a href="#tourism">🧭 পর্যটন স্থান</a><a href="#travelogues">🎥 ভ্রমণ ও ভ্লগ</a><a href="#register">🆕 নতুন নিবন্ধন</a><a href="#account">🔐 লগইন</a><a href="#my-items">📚 আমার জমা দেওয়া তথ্য</a>
           <a href="#notifications">🔔 নোটিফিকেশন</a>
           {canModerate && <><a href="#admin">🛡️ তথ্য যাচাই</a><a href="#reports">🚩 রিপোর্ট পর্যালোচনা</a><a href="#discussions">💬 মন্তব্য যাচাই</a></>}
           {admin && <a href="#villages">🏘️ গ্রাম পরিচালনা</a>}
@@ -156,7 +164,7 @@ export default function App() {
     </header>
 
     <main id="main-content">
-    <div className="mobile-village-filter"><label htmlFor="mobile-village-select">আপনার গ্রামের তথ্য দেখুন</label><select id="mobile-village-select" value={selectedVillage} onChange={e=>setSelectedVillage(e.target.value)}><option value="">সব গ্রামের তথ্য</option>{villages.map(v=><option key={v.id} value={v.id}>{v.name}{v.district?" · "+v.district:""}</option>)}</select></div>
+    {villages.length > 0 && <div className="mobile-village-filter"><label htmlFor="mobile-village-select">আপনার গ্রামের তথ্য দেখুন</label><select id="mobile-village-select" value={selectedVillage} onChange={e=>setSelectedVillage(e.target.value)}><option value="">সব গ্রামের তথ্য</option>{villages.map(v=><option key={v.id} value={v.id}>{v.name}{v.district?" · "+v.district:""}</option>)}</select></div>}
     {home ? <>
       <section className="hero">
         <div className="hero-copy">
