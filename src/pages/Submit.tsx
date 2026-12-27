@@ -1,40 +1,29 @@
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { db, categories } from "../lib/supabase";
-
+type Village={id:string;name:string;district:string;upazila:string};
 export default function Submit({ session }: { session: Session | null }) {
-  const [msg, setMsg] = useState("");
-  const [category, setCategory] = useState(categories[0][0]);
-  const guidance: Record<string, string> = {
-    agriculture: "ফসলের নাম, জমির পরিমাণ, চাষের সময়, খরচ বা ফলনের অভিজ্ঞতা লিখুন।",
-    seeds: "বীজের নাম/জাত, পরিমাণ, সংগ্রহের স্থান, মৌসুম ও বিনিময় বা বিক্রির তথ্য দিন।",
-    plants: "গাছের স্থানীয় নাম, কোথায় দেখা যায়, ফুল-ফল বা পরিবেশগত গুরুত্ব লিখুন।",
-    waste: "বর্জ্যের ধরন, সমস্যার স্থান, পরিমাণ এবং নিরাপদ ব্যবস্থাপনার উপায় লিখুন।",
-    market: "পণ্য, একক, দাম, বাজার/এলাকা এবং দাম জানানোর তারিখ উল্লেখ করুন।",
-    services: "সেবা বা যন্ত্রের নাম, এলাকা, ভাড়া/খরচ, সময় ও যোগাযোগের উপায় লিখুন।",
-    questions: "প্রশ্নটি স্পষ্ট করে লিখুন; সম্ভব হলে বিষয়, শ্রেণি বা প্রয়োজনীয় প্রেক্ষাপট দিন।"
-  };
-  const [busy, setBusy] = useState(false);
-  if (!session) return <p className="card">তথ্য দিতে আগে <a href="#account">লগইন</a> করুন।</p>;
-  async function send(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const form = e.currentTarget, f = new FormData(form);
-    const get = (k: string) => String(f.get(k) ?? "").trim();
-    if (get("contact") && !f.get("consent")) return setMsg("নম্বর প্রকাশের অনুমতিতে টিক দিন।");
-    setBusy(true);
-    const { error } = await db!.from("submissions").insert({ category: get("category"), village: get("village"), title: get("title"), body: get("body"), contact: get("contact") || null, contact_public_consent: Boolean(f.get("consent")) });
-    setBusy(false);
-    if (error) return setMsg("জমা হয়নি। সব ঘর ঠিক আছে কিনা দেখুন।");
-    form.reset(); setMsg("জমা হয়েছে। যাচাইয়ের পর দেখা যাবে।");
-  }
-  return <form className="card submit-card" onSubmit={send}>
-    <p className="form-hint">{guidance[category]} সঠিক ও যাচাইযোগ্য তথ্য দিন; অনুমোদনের পর প্রকাশিত হবে।</p>
-    <select name="category" aria-label="বিভাগ" value={category} onChange={e => setCategory(e.target.value)}>{categories.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>
-    <input name="village" aria-label="গ্রাম" placeholder="গ্রামের নাম লিখুন" required maxLength={100} />
-    <input name="title" placeholder="শিরোনাম" aria-label="শিরোনাম" required maxLength={120} />
-    <textarea name="body" placeholder="বিবরণ" aria-label="বিবরণ" required maxLength={3000} />
-    <input name="contact" type="tel" placeholder="ফোন (ঐচ্ছিক)" aria-label="ফোন" maxLength={20} />
-    <label><input type="checkbox" name="consent" /> আমার দেওয়া ফোন নম্বরটি প্রকাশ্যে দেখানোর অনুমতি দিচ্ছি।</label>
-    <button className="form-submit" disabled={busy}>{busy ? "জমা হচ্ছে…" : "তথ্য জমা দিন"}</button><p role="status">{msg}</p>
-  </form>;
+ const [msg,setMsg]=useState(""),[category,setCategory]=useState(categories[0][0]),[busy,setBusy]=useState(false),[villages,setVillages]=useState<Village[]>([]),[villageId,setVillageId]=useState(""),[file,setFile]=useState<File|null>(null);
+ const guidance:Record<string,string>={agriculture:"ফসলের নাম, জমির পরিমাণ, চাষের সময়, খরচ বা ফলনের অভিজ্ঞতা লিখুন।",seeds:"বীজের নাম/জাত, পরিমাণ, সংগ্রহের স্থান, মৌসুম ও বিনিময় বা বিক্রির তথ্য দিন।",plants:"গাছের স্থানীয় নাম, কোথায় দেখা যায়, ফুল-ফল বা পরিবেশগত গুরুত্ব লিখুন।",waste:"বর্জ্যের ধরন, সমস্যার স্থান, পরিমাণ এবং নিরাপদ ব্যবস্থাপনার উপায় লিখুন।",market:"পণ্য, একক, দাম, বাজার/এলাকা এবং দাম জানানোর তারিখ উল্লেখ করুন।",services:"সেবা বা যন্ত্রের নাম, এলাকা, ভাড়া/খরচ, সময় ও যোগাযোগের উপায় লিখুন।",questions:"প্রশ্নটি স্পষ্ট করে লিখুন; সম্ভব হলে বিষয়, শ্রেণি বা প্রয়োজনীয় প্রেক্ষাপট দিন।"};
+ useEffect(()=>{let live=true;async function load(){if(!db)return;const {data}=await db.from("villages").select("id,name,district,upazila").order("name");if(live)setVillages((data??[]) as Village[]);}void load();return()=>{live=false}},[]);
+ if(!session)return <p className="card">তথ্য দিতে আগে <a href="#account">লগইন</a> করুন।</p>;
+ async function send(e:FormEvent<HTMLFormElement>){e.preventDefault();if(!db)return;const form=e.currentTarget,f=new FormData(form),get=(k:string)=>String(f.get(k)??"").trim();if(get("contact")&&!f.get("consent")){setMsg("নম্বর প্রকাশের অনুমতিতে টিক দিন।");return;}if(file&&(file.size>5*1024*1024||!["image/jpeg","image/png","image/webp"].includes(file.type))){setMsg("ছবি JPG, PNG বা WebP হতে হবে এবং সর্বোচ্চ ৫ MB।");return;}const village=villages.find(v=>v.id===villageId);if(!village&&!get("village")){setMsg("গ্রামের নাম লিখুন অথবা তালিকা থেকে নির্বাচন করুন।");return;}const lat=get("latitude")?Number(get("latitude")):null,lon=get("longitude")?Number(get("longitude")):null;if((lat!==null&&(!Number.isFinite(lat)||lat < -90||lat>90))||(lon!==null&&(!Number.isFinite(lon)||lon < -180||lon>180))){setMsg("অক্ষাংশ বা দ্রাঘিমাংশ সঠিক নয়।");return;}
+ setBusy(true);setMsg("");let imagePath:string|null=null;
+ if(file){const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";imagePath=session.user.id+"/"+crypto.randomUUID()+"."+ext;const {error:uploadError}=await db.storage.from("submission-media").upload(imagePath,file,{contentType:file.type,upsert:false});if(uploadError){setBusy(false);setMsg("ছবি আপলোড হয়নি। migration 002 ও Storage policy পরীক্ষা করুন।");return;}}
+ const {error}=await db.from("submissions").insert({category:get("category"),village:village?.name??get("village"),village_id:village?.id??null,title:get("title"),body:get("body"),contact:get("contact")||null,contact_public_consent:Boolean(f.get("consent")),latitude:lat,longitude:lon,image_path:imagePath});
+ if(error&&imagePath)await db.storage.from("submission-media").remove([imagePath]);setBusy(false);if(error){setMsg("জমা হয়নি। প্রয়োজনীয় ঘর ও ডেটাবেজ migration পরীক্ষা করুন।");return;}form.reset();setCategory(categories[0][0]);setVillageId("");setFile(null);setMsg("তথ্য জমা হয়েছে। যাচাইয়ের পর প্রকাশিত হবে।");
+ }
+ return <form className="card submit-card" onSubmit={send}>
+ <p className="form-hint">{guidance[category]} সঠিক ও যাচাইযোগ্য তথ্য দিন; অনুমোদনের পর প্রকাশিত হবে।</p>
+ <select name="category" aria-label="বিভাগ" value={category} onChange={e=>setCategory(e.target.value)}>{categories.map(([k,n])=><option key={k} value={k}>{n}</option>)}</select>
+ {villages.length>0&&<label>কমিউনিটি / গ্রাম<select value={villageId} onChange={e=>setVillageId(e.target.value)}><option value="">তালিকায় নেই—নিচে নাম লিখব</option>{villages.map(v=><option key={v.id} value={v.id}>{v.name}{v.upazila?" · "+v.upazila:""}{v.district?" · "+v.district:""}</option>)}</select></label>}
+ <input name="village" aria-label="গ্রাম" placeholder="গ্রামের নাম লিখুন (তালিকায় না থাকলে)" maxLength={100} required={!villageId} disabled={!!villageId}/>
+ <input name="title" placeholder="শিরোনাম" aria-label="শিরোনাম" required maxLength={120}/>
+ <textarea name="body" placeholder="বিস্তারিত বিবরণ" aria-label="বিবরণ" required maxLength={3000}/>
+ <div className="location-inputs"><label>অক্ষাংশ (ঐচ্ছিক)<input name="latitude" type="number" min="-90" max="90" step="any" placeholder="যেমন 23.45"/></label><label>দ্রাঘিমাংশ (ঐচ্ছিক)<input name="longitude" type="number" min="-180" max="180" step="any" placeholder="যেমন 90.12"/></label></div>
+ <label className="upload-field">ছবি যোগ করুন (ঐচ্ছিক, সর্বোচ্চ ৫ MB)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setFile(e.target.files?.[0]??null)}/>{file&&<small>{file.name} · {(file.size/1024/1024).toFixed(2)} MB</small>}</label>
+ <input name="contact" type="tel" placeholder="ফোন (ঐচ্ছিক)" aria-label="ফোন" maxLength={20}/>
+ <label><input type="checkbox" name="consent"/> আমার দেওয়া ফোন নম্বরটি প্রকাশ্যে দেখানোর অনুমতি দিচ্ছি।</label>
+ <button className="form-submit" disabled={busy}>{busy?"জমা হচ্ছে…":"তথ্য জমা দিন"}</button><p role="status">{msg}</p>
+ </form>;
 }
