@@ -81,12 +81,13 @@ export default function App() {
     db.from("villages").select("id,name,district").order("name").then(({data}) => setVillages((data ?? []) as {id:string;name:string;district:string}[]));
   }, []);
   useEffect(() => {
-    if (!db || !session) { setUnread(0); return; }
-    const loadUnread = () => db.from("notifications").select("id", { count: "exact", head: true }).is("read_at", null)
+    const client = db;
+    if (!client || !session) { setUnread(0); return; }
+    const loadUnread = () => client.from("notifications").select("id", { count: "exact", head: true }).is("read_at", null)
       .then(({ count }) => setUnread(count ?? 0));
     void loadUnread();
-    const channel = db.channel("user-notifications").on("postgres_changes", { event: "*", schema: "public", table: "notifications", filter: "user_id=eq." + session.user.id }, () => void loadUnread()).subscribe();
-    return () => { void db.removeChannel(channel); };
+    const channel = client.channel("user-notifications").on("postgres_changes", { event: "*", schema: "public", table: "notifications", filter: "user_id=eq." + session.user.id }, () => void loadUnread()).subscribe();
+    return () => { void client.removeChannel(channel); };
   }, [session]);
   const cat = categories.find(c => c[0] === route);
   const home = !route;
