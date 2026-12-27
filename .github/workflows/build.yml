@@ -1,7 +1,7 @@
 name: Build and typecheck
 on:
   push:
-    branches: [main, feature/refined-platform]
+    branches: [main]
   pull_request:
     branches: [main]
 jobs:
