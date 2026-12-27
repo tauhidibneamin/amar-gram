@@ -15,13 +15,14 @@ export default function List({ category, admin }: { category?: string; admin?: b
     setItems(data ?? []);
   }, [category, admin, adminStatus]);
   useEffect(() => { load(); }, [load]);
-  async function review(id: string, status: string) {
+  async function review(id: string, status: "pending" | "approved" | "rejected") {
     const { error } = await db!.from("submissions").update({ status }).eq("id", id);
     if (error) setError("সংরক্ষণ হয়নি।"); else load();
   }
   const shown = items.filter(i => (i.title + i.body + i.village).toLowerCase().includes(q.toLowerCase()));
   return <>
     <input type="search" aria-label="খুঁজুন" placeholder="খুঁজুন" value={q} onChange={e => setQ(e.target.value)} />
+    {admin && <div className="admin-status-tabs" role="group" aria-label="তথ্যের অবস্থা">{(["pending","approved","rejected"] as const).map(status => <button type="button" key={status} className={adminStatus===status ? "selected" : ""} aria-pressed={adminStatus===status} onClick={()=>setAdminStatus(status)}>{status==="pending" ? "অপেক্ষমাণ" : status==="approved" ? "অনুমোদিত" : "বাতিল"}</button>)}</div>}
     {error && <p role="alert">{error}</p>}
     {shown.map(i => <article className="card" key={i.id}>
       <h3>{i.title}</h3><p>{i.body}</p>
@@ -29,6 +30,6 @@ export default function List({ category, admin }: { category?: string; admin?: b
       {i.contact && i.contact_public_consent && <p><a href={"tel:" + i.contact}>📞 {i.contact}</a></p>}
       {admin && <p className="review-actions">{i.status === "pending" ? <><button onClick={() => review(i.id, "approved")}>অনুমোদন</button> <button className="danger-button" onClick={() => review(i.id, "rejected")}>বাতিল</button></> : <button onClick={() => review(i.id, "pending")}>আবার অপেক্ষমাণ করুন</button>}</p>}
     </article>)}
-    {!shown.length && <p>এখনো কোনো তথ্য নেই।</p>}
+    {!shown.length && <p className="empty-state">{admin ? "এই অবস্থায় কোনো তথ্য নেই।" : "এখনো কোনো তথ্য নেই।"}</p>}
   </>;
 }
