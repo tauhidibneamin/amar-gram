@@ -4,6 +4,7 @@ import { db, categories } from "../lib/supabase";
 import List from "../pages/List";
 import Account from "../pages/Account";
 import Submit from "../pages/Submit";
+import Calculator from "../pages/Calculator";
 
 const descriptions: Record<string, string> = {
   agriculture: "চাষাবাদের অভিজ্ঞতা, পরামর্শ ও মাঠের বাস্তব তথ্য",
@@ -67,7 +68,7 @@ export default function App() {
       <a className="brand" href="#" aria-label="আমার গ্রাম হোম">
         <span className="brand-mark">🌿</span><span>আমার গ্রাম<small>গ্রামের তথ্য, মানুষের সহযোগিতা</small></span>
       </a>
-      <div className="header-links"><a href="#agriculture">কৃষি</a><a href="#plants">প্রকৃতি</a><a href="#questions">শিক্ষা</a><a className="header-cta" href="#submit">তথ্য যোগ করুন <span>↗</span></a></div>
+      <div className="header-links"><a href="#agriculture">কৃষি</a><a href="#plants">প্রকৃতি</a><a href="#questions">শিক্ষা</a><a href="#calculator">কৃষি হিসাব</a><a className="header-cta" href="#submit">তথ্য যোগ করুন <span>↗</span></a></div>
     </header>
 
     <main id="main-content">
@@ -95,14 +96,15 @@ export default function App() {
       <section className="community-band"><div><span className="eyebrow">আপনার অংশগ্রহণই সবচেয়ে গুরুত্বপূর্ণ</span><h2>আপনার জানা তথ্য<br/>হতে পারে সবার উপকারে।</h2><p>কৃষির অভিজ্ঞতা, বীজের খোঁজ কিংবা স্থানীয় কোনো সেবা—ছোট তথ্যও বড় কাজে আসে।</p><a className="light-btn" href="#submit">তথ্য শেয়ার করুন <span>↗</span></a></div><div className="community-visual"><div className="circle circle-a">🌾</div><div className="circle circle-b">🤝</div><div className="circle circle-c">🌿</div><div className="community-sun"></div></div></section>
       <section className="recent-section"><div className="section-heading"><div><span className="eyebrow">কমিউনিটির নতুন সংযোজন</span><h2>সাম্প্রতিক তথ্য</h2><p>অনুমোদিত তথ্যগুলো এখানে দেখা যাবে।</p></div><a className="text-btn" href="#submit">নতুন তথ্য যোগ করুন ↗</a></div><List key="home" /></section>
     </> : route === "account" ? <section className="inner-page"><a className="back-link" href="#">← হোমে ফিরুন</a><span className="eyebrow">কমিউনিটির সঙ্গে যুক্ত হোন</span><h1>আপনার অ্যাকাউন্ট</h1><p className="page-intro">লগইন করে গ্রামের তথ্য যোগ করুন ও নিজের অবদান পরিচালনা করুন।</p><Account session={session} /></section>
+      : route === "calculator" ? <section className="inner-page"><a className="back-link" href="#">← হোমে ফিরুন</a><span className="eyebrow">ফসলের খরচ ও সম্ভাব্য আয়</span><h1>কৃষি হিসাব</h1><p className="page-intro">জমির পরিমাণ, উৎপাদন ও খরচ লিখে সম্ভাব্য লাভ-ক্ষতি হিসাব করুন। এটি আনুমানিক হিসাব—স্থানীয় বাজারদর ও বাস্তব খরচ অনুযায়ী তথ্য দিন।</p><Calculator /></section>
       : route === "submit" ? <section className="inner-page"><a className="back-link" href="#">← হোমে ফিরুন</a><span className="eyebrow">জ্ঞান ভাগ করে নিন</span><h1>নতুন তথ্য যোগ করুন</h1><p className="page-intro">আপনার জানা তথ্য লিখুন। যাচাইয়ের পর তা সবার জন্য প্রকাশিত হবে।</p><Submit session={session} /></section>
       : route === "admin" && admin ? <section className="inner-page"><a className="back-link" href="#">← হোমে ফিরুন</a><span className="eyebrow">পরিচালনা</span><h1>অনুমোদনের অপেক্ষায়</h1><List key="admin" admin /></section>
       : cat ? <section className="inner-page"><a className="back-link" href="#">← সব বিভাগ</a><span className="eyebrow">আমাদের গ্রামের তথ্যভান্ডার</span><h1><span>{icons[cat[0]]}</span> {cat[1].replace(/^\S+\s/, "")}</h1><p className="page-intro">{descriptions[cat[0]]}</p><List key={cat[0]} category={cat[0]} /></section>
       : <section className="inner-page"><a className="back-link" href="#">← হোমে ফিরুন</a><h1>পাতাটি পাওয়া যায়নি</h1></section>}
 
     </main>
-    <footer className="site-footer"><a className="footer-brand" href="#">🌿 আমার গ্রাম</a><p>গ্রামের তথ্য, মানুষের সহযোগিতা</p><div><a href="#submit">তথ্য যোগ</a><a href="#account">অ্যাকাউন্ট</a><a href="#questions">প্রশ্ন ও শিক্ষা</a></div><small>© {new Date().getFullYear()} আমার গ্রাম · গ্রামের তথ্য, মানুষের সহযোগিতা</small></footer>
+    <footer className="site-footer"><a className="footer-brand" href="#">🌿 আমার গ্রাম</a><p>গ্রামের তথ্য, মানুষের সহযোগিতা</p><div><a href="#submit">তথ্য যোগ</a><a href="#account">অ্যাকাউন্ট</a><a href="#questions">প্রশ্ন ও শিক্ষা</a><a href="#calculator">কৃষি হিসাব</a></div><small>© {new Date().getFullYear()} আমার গ্রাম · গ্রামের তথ্য, মানুষের সহযোগিতা</small></footer>
     <button className="back-to-top" aria-label="উপরে যান" onClick={() => window.scrollTo({top:0,behavior:"smooth"})}>↑</button>
-    <nav className="mobile-nav"><a href="#" className={home ? "active" : ""}><span>⌂</span>হোম</a><a href="#submit" className={route==="submit" ? "active" : ""}><span>＋</span>তথ্য যোগ</a><a href="#account" className={route==="account" ? "active" : ""}><span>◉</span>অ্যাকাউন্ট</a>{admin && <a href="#admin"><span>✓</span>যাচাই</a>}</nav>
+    <nav className="mobile-nav"><a href="#" className={home ? "active" : ""}><span>⌂</span>হোম</a><a href="#submit" className={route==="submit" ? "active" : ""}><span>＋</span>তথ্য যোগ</a><a href="#account" className={route==="account" ? "active" : ""}><span>◉</span>অ্যাকাউন্ট</a><a href="#calculator" className={route==="calculator" ? "active" : ""}><span>৳</span>হিসাব</a>{admin && <a href="#admin"><span>✓</span>যাচাই</a>}</nav>
   </div>;
 }

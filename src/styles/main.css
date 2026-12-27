@@ -146,3 +146,25 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 @keyframes icon-pop{0%{transform:scale(1)}45%{transform:scale(1.14) rotate(-7deg)}100%{transform:scale(1)}}
 @media(max-width:640px){.back-to-top{right:13px;bottom:78px;width:40px;height:40px}.section-block,.community-band,.recent-section,.inner-page>.card,.inner-page>.account-card{transform:translateY(18px)}}
 @media(prefers-reduced-motion:reduce){.section-block,.community-band,.recent-section,.inner-page>.card,.inner-page>.account-card{opacity:1;transform:none;transition:none}.hero,.hero-copy>*,.hero-art,.site-header{animation:none!important}.sun,.hill-back,.field-lines,.tree,.circle{animation:none!important}}
+
+/* Agriculture calculator */
+.calculator-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(270px,.8fr);gap:22px;align-items:start;margin-top:25px}
+.calculator-card,.calculator-result{padding:clamp(20px,3vw,30px);border:1px solid #e4eadf;border-radius:22px;background:#fff}
+.calculator-card h2,.calculator-result h2{margin:0 0 8px;color:#214d35;font-size:22px}
+.calculator-help{margin:0 0 22px;color:#718073;font-size:14px}
+.calculator-field{display:grid;gap:8px;margin:0 0 16px;color:#405747;font-size:14px;font-weight:600}
+.calculator-field input{width:100%;min-height:46px;padding:10px 13px;border:1px solid #dce5d8;border-radius:11px;background:#fbfdf9;color:#203c2b;font:inherit;font-weight:500}
+.calculator-field input:focus{border-color:#7cae60;outline:3px solid #7cae6025}
+.calculator-subheading{padding-top:10px!important;margin-top:8px!important;border-top:1px solid #edf1e9}
+.calculator-cost-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.calculator-result{position:sticky;top:95px;background:linear-gradient(145deg,#f5f9ef,#fff)}
+.calculator-result .eyebrow{display:inline-block;margin-bottom:12px}
+.calculator-total{display:flex;justify-content:space-between;gap:12px;padding:15px 0;border-bottom:1px solid #e4ebdf;color:#526653}
+.calculator-total strong{color:#244b32;font-variant-numeric:tabular-nums}
+.calculator-profit{display:grid;gap:5px;margin:18px 0;padding:18px;border-radius:15px;background:#e6f0dc;color:#315b40}
+.calculator-profit strong{font-size:28px;color:#1d5935;font-variant-numeric:tabular-nums}
+.calculator-note{margin:8px 0;color:#657766;font-size:13px}
+.calculator-reset{width:100%;margin-top:18px;padding:12px;border:1px solid #cfddc7;border-radius:11px;background:#fff;color:#315b40;cursor:pointer}
+.calculator-reset:hover{background:#edf4e7}
+@media(max-width:760px){.calculator-layout{grid-template-columns:1fr}.calculator-result{position:static}}
+@media(max-width:460px){.calculator-cost-grid{grid-template-columns:1fr}}
