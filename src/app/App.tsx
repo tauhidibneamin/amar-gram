@@ -130,7 +130,7 @@ export default function App() {
           <span className="eyebrow"><i></i> প্রতিটি গ্রামের জন্য একটি ডিজিটাল ঠিকানা</span>
           <h1>গ্রামের শক্তি,<br/><em>মানুষের সহযোগিতা।</em></h1>
           <p>নিজ গ্রামের তথ্য, অভিজ্ঞতা ও সম্পদ—এক জায়গায়। জানুন, ভাগ করুন, একসঙ্গে এগিয়ে চলুন।</p>
-          <div className="hero-actions"><a className="primary-btn" href="#submit">আপনার তথ্য যোগ করুন <span>↗</span></a><a className="text-btn" href="#agriculture">বিভাগগুলো দেখুন <span>↓</span></a></div>
+          <div className="hero-actions"><a className="primary-btn" href="#submit">আপনার তথ্য যোগ করুন <span>↗</span></a><a className="text-btn" href="#categories">বিভাগগুলো দেখুন <span>↓</span></a></div>
           <div className="hero-note"><span className="avatar-stack"><b>🌾</b><b>🌱</b><b>🤝</b></span><span>নিজের গ্রামের জন্য, সবার অংশগ্রহণে</span></div>
         </div>
         <div className="hero-art" aria-label="সবুজ ধানক্ষেত ও গ্রামের দৃশ্য">
