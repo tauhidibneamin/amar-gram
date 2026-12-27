@@ -1,9 +1,9 @@
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { db, categories } from "../lib/supabase";
 type Village={id:string;name:string;district:string;upazila:string};
 export default function Submit({ session }: { session: Session | null }) {
- const [msg,setMsg]=useState(""),[category,setCategory]=useState(categories[0][0]),[busy,setBusy]=useState(false),[villages,setVillages]=useState<Village[]>([]),[villageId,setVillageId]=useState(""),[file,setFile]=useState<File|null>(null);
+ const [msg,setMsg]=useState(""),[category,setCategory]=useState(categories[0][0]),[busy,setBusy]=useState(false),[villages,setVillages]=useState<Village[]>([]),[villageId,setVillageId]=useState(""),[file,setFile]=useState<File|null>(null);\n const latitudeRef=useRef<HTMLInputElement>(null),longitudeRef=useRef<HTMLInputElement>(null);\n function locate(){if(!navigator.geolocation){setMsg("এই ব্রাউজারে অবস্থান সেবা নেই।");return;}setMsg("আপনার অবস্থান নেওয়া হচ্ছে…");navigator.geolocation.getCurrentPosition(position=>{if(latitudeRef.current)latitudeRef.current.value=String(position.coords.latitude);if(longitudeRef.current)longitudeRef.current.value=String(position.coords.longitude);setMsg("অবস্থান যুক্ত হয়েছে। প্রকাশের আগে তথ্য যাচাই করা হবে।");},()=>setMsg("অবস্থান পাওয়া যায়নি। ব্রাউজারে Location permission দিন অথবা স্থানাঙ্ক হাতে লিখুন।"),{enableHighAccuracy:true,timeout:12000,maximumAge:60000});}
  const guidance:Record<string,string>={agriculture:"ফসলের নাম, জমির পরিমাণ, চাষের সময়, খরচ বা ফলনের অভিজ্ঞতা লিখুন।",seeds:"বীজের নাম/জাত, পরিমাণ, সংগ্রহের স্থান, মৌসুম ও বিনিময় বা বিক্রির তথ্য দিন।",plants:"গাছের স্থানীয় নাম, কোথায় দেখা যায়, ফুল-ফল বা পরিবেশগত গুরুত্ব লিখুন।",waste:"বর্জ্যের ধরন, সমস্যার স্থান, পরিমাণ এবং নিরাপদ ব্যবস্থাপনার উপায় লিখুন।",market:"পণ্য, একক, দাম, বাজার/এলাকা এবং দাম জানানোর তারিখ উল্লেখ করুন।",services:"সেবা বা যন্ত্রের নাম, এলাকা, ভাড়া/খরচ, সময় ও যোগাযোগের উপায় লিখুন।",questions:"প্রশ্নটি স্পষ্ট করে লিখুন; সম্ভব হলে বিষয়, শ্রেণি বা প্রয়োজনীয় প্রেক্ষাপট দিন।"};
  useEffect(()=>{let live=true;async function load(){if(!db)return;const {data}=await db.from("villages").select("id,name,district,upazila").order("name");if(live)setVillages((data??[]) as Village[]);}void load();return()=>{live=false}},[]);
  if(!session)return <p className="card">তথ্য দিতে আগে <a href="#account">লগইন</a> করুন।</p>;
@@ -20,7 +20,7 @@ export default function Submit({ session }: { session: Session | null }) {
  <input name="village" aria-label="গ্রাম" placeholder="গ্রামের নাম লিখুন (তালিকায় না থাকলে)" maxLength={100} required={!villageId} disabled={!!villageId}/>
  <input name="title" placeholder="শিরোনাম" aria-label="শিরোনাম" required maxLength={120}/>
  <textarea name="body" placeholder="বিস্তারিত বিবরণ" aria-label="বিবরণ" required maxLength={3000}/>
- <div className="location-inputs"><label>অক্ষাংশ (ঐচ্ছিক)<input name="latitude" type="number" min="-90" max="90" step="any" placeholder="যেমন 23.45"/></label><label>দ্রাঘিমাংশ (ঐচ্ছিক)<input name="longitude" type="number" min="-180" max="180" step="any" placeholder="যেমন 90.12"/></label></div>
+ <div className="location-inputs"><label>অক্ষাংশ (ঐচ্ছিক)<input ref={latitudeRef} name="latitude" type="number" min="-90" max="90" step="any" placeholder="যেমন 23.45"/></label><label>দ্রাঘিমাংশ (ঐচ্ছিক)<input ref={longitudeRef} name="longitude" type="number" min="-180" max="180" step="any" placeholder="যেমন 90.12"/></label></div><button type="button" className="secondary-button" onClick={locate}>⌖ আমার বর্তমান অবস্থান নিন</button>
  <label className="upload-field">ছবি যোগ করুন (ঐচ্ছিক, সর্বোচ্চ ৫ MB)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setFile(e.target.files?.[0]??null)}/>{file&&<small>{file.name} · {(file.size/1024/1024).toFixed(2)} MB</small>}</label>
  <input name="contact" type="tel" placeholder="ফোন (ঐচ্ছিক)" aria-label="ফোন" maxLength={20}/>
  <label><input type="checkbox" name="consent"/> আমার দেওয়া ফোন নম্বরটি প্রকাশ্যে দেখানোর অনুমতি দিচ্ছি।</label>
