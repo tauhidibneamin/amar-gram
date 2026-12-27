@@ -1,0 +1,11 @@
+import { useCallback, useEffect, useState } from "react";
+import { db } from "../lib/supabase";
+type Report={id:string;submission_id:string;reporter_id:string;reason:string;details:string;status:string;created_at:string};
+export default function ReportModeration(){
+ const [rows,setRows]=useState<Report[]>([]),[message,setMessage]=useState("");
+ const load=useCallback(async()=>{const client=db;if(!client)return;const {data,error}=await client.from("content_reports").select("*").eq("status","open").order("created_at",{ascending:true}).limit(100);if(error)setMessage("রিপোর্ট আনা যায়নি। migration 010 পরীক্ষা করুন।");else{setRows((data??[]) as Report[]);setMessage("");}},[]);
+ useEffect(()=>{void load()},[load]);
+ async function resolve(id:string,status:"resolved"|"dismissed"){if(!db)return;const {error}=await db.from("content_reports").update({status,resolved_at:new Date().toISOString()}).eq("id",id);setMessage(error?"রিপোর্ট হালনাগাদ হয়নি।":"রিপোর্টের অবস্থা হালনাগাদ হয়েছে।");if(!error)await load();}
+ const labels:Record<string,string>={misinformation:"ভুল তথ্য",privacy:"গোপনীয়তা",spam:"স্প্যাম",harassment:"হয়রানি",unsafe:"অনিরাপদ পরামর্শ",other:"অন্যান্য"};
+ return <section className="report-moderation"><div className="module-toolbar"><div><h2>কমিউনিটি রিপোর্ট</h2><p>ব্যবহারকারীদের জানানো সমস্যা পর্যালোচনা করুন।</p></div><button className="secondary-button" onClick={()=>void load()}>হালনাগাদ</button></div>{message&&<p role="status">{message}</p>}{!rows.length&&<div className="card empty-state">কোনো খোলা রিপোর্ট নেই।</div>}{rows.map(r=><article className="card report-card" key={r.id}><strong>{labels[r.reason]??r.reason}</strong><p>{r.details||"বিস্তারিত দেওয়া হয়নি।"}</p><small>{new Date(r.created_at).toLocaleString("bn-BD")} · রিপোর্টার: {r.reporter_id}</small><div className="review-actions"><a href={"#item/"+r.submission_id}>মূল তথ্য দেখুন</a><button onClick={()=>void resolve(r.id,"resolved")}>সমাধান হয়েছে</button><button className="danger-button" onClick={()=>void resolve(r.id,"dismissed")}>বাতিল</button></div></article>)}</section>;
+}

@@ -1,0 +1,9 @@
+import { useState, type FormEvent } from "react";
+import type { Session } from "@supabase/supabase-js";
+import { db } from "../lib/supabase";
+export default function ReportContent({submissionId,session}:{submissionId:string;session:Session|null}){
+ const [open,setOpen]=useState(false),[message,setMessage]=useState(""),[busy,setBusy]=useState(false);
+ async function send(e:FormEvent<HTMLFormElement>){e.preventDefault();const client=db;if(!client||!session)return;const f=new FormData(e.currentTarget);setBusy(true);const {error}=await client.from("content_reports").insert({submission_id:submissionId,reason:String(f.get("reason")),details:String(f.get("details")??"").trim()});setBusy(false);if(error)setMessage("রিপোর্ট জমা হয়নি।");else{setOpen(false);setMessage("রিপোর্ট জমা হয়েছে। মডারেটর পর্যালোচনা করবেন।");}}
+ if(!session)return <p className="report-hint">কোনো সমস্যা জানাতে <a href="#account">লগইন</a> করুন।</p>;
+ return <section className="report-section"><button type="button" className="report-toggle" onClick={()=>setOpen(v=>!v)}>{open?"রিপোর্ট বন্ধ করুন":"⚑ এই তথ্য সম্পর্কে রিপোর্ট করুন"}</button>{open&&<form className="report-form" onSubmit={e=>void send(e)}><label>রিপোর্টের কারণ<select name="reason"><option value="misinformation">ভুল বা বিভ্রান্তিকর তথ্য</option><option value="privacy">ব্যক্তিগত তথ্য প্রকাশ</option><option value="spam">স্প্যাম বা বিজ্ঞাপন</option><option value="harassment">হয়রানি বা অপমানজনক বিষয়</option><option value="unsafe">ঝুঁকিপূর্ণ বা অনিরাপদ পরামর্শ</option><option value="other">অন্যান্য</option></select></label><label>বিস্তারিত (ঐচ্ছিক)<textarea name="details" maxLength={700}/></label><button disabled={busy}>{busy?"জমা হচ্ছে…":"রিপোর্ট পাঠান"}</button></form>}{message&&<p role="status">{message}</p>}</section>;
+}

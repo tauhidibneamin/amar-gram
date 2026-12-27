@@ -1,0 +1,11 @@
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import type { Session } from "@supabase/supabase-js";
+import { db } from "../lib/supabase";
+type Comment={id:string;user_id:string;body:string;status:string;created_at:string};
+export default function Discussion({submissionId,session}:{submissionId:string;session:Session|null}){
+ const [rows,setRows]=useState<Comment[]>([]),[message,setMessage]=useState(""),[busy,setBusy]=useState(false);
+ const load=useCallback(async()=>{const client=db;if(!client)return;const {data,error}=await client.from("comments").select("id,user_id,body,status,created_at").eq("submission_id",submissionId).order("created_at");if(error)setMessage("মন্তব্য আনা যায়নি। migration 005 ও 006 পরীক্ষা করুন।");else{setRows((data??[]) as Comment[]);setMessage("");}},[submissionId]);
+ useEffect(()=>{void load()},[load]);
+ async function send(e:FormEvent<HTMLFormElement>){e.preventDefault();const client=db;if(!client||!session)return;const form=e.currentTarget,body=String(new FormData(form).get("body")??"").trim();if(body.length<2)return;setBusy(true);const {error}=await client.from("comments").insert({submission_id:submissionId,body});setBusy(false);if(error)setMessage("মন্তব্য জমা হয়নি। আবার চেষ্টা করুন।");else{form.reset();setMessage("মন্তব্য জমা হয়েছে; প্রকাশের আগে যাচাই করা হবে।");await load();}}
+ return <section className="discussion-section"><div className="discussion-heading"><h2>আলোচনা ও প্রশ্নোত্তর</h2><span>{rows.filter(r=>r.status==="approved").length}টি প্রকাশিত মন্তব্য</span></div>{rows.map(r=><article className="discussion-comment" key={r.id}><div className="comment-avatar">👤</div><div><p>{r.body}</p><small>{new Date(r.created_at).toLocaleString("bn-BD")} · {r.status==="pending"?"যাচাই চলছে":r.status==="rejected"?"প্রকাশিত হয়নি":"প্রকাশিত"}</small></div></article>)}{message&&<p role="status">{message}</p>}{session?<form className="discussion-form" onSubmit={e=>void send(e)}><label htmlFor="discussion-body">আপনার মন্তব্য বা উত্তর</label><textarea id="discussion-body" name="body" required minLength={2} maxLength={1500} placeholder="সহায়ক ও প্রাসঙ্গিক মন্তব্য লিখুন…"/><button disabled={busy}>{busy?"জমা হচ্ছে…":"মন্তব্য জমা দিন"}</button></form>:<p className="discussion-login">আলোচনায় অংশ নিতে <a href="#account">লগইন</a> করুন।</p>}</section>;
+}

@@ -1,0 +1,12 @@
+import { useCallback, useEffect, useState } from "react";
+import type { Session } from "@supabase/supabase-js";
+import { db } from "../lib/supabase";
+type Notice = { id:string; title:string; body:string; kind:string; read_at:string|null; created_at:string; submission_id:string|null };
+export default function Notifications({session}:{session:Session|null}) {
+ const [rows,setRows]=useState<Notice[]>([]),[message,setMessage]=useState(""),[busy,setBusy]=useState(false);
+ const load=useCallback(async()=>{if(!db||!session)return;setBusy(true);const {data,error}=await db.from("notifications").select("*").order("created_at",{ascending:false}).limit(50);if(error)setMessage("নোটিফিকেশন আনা যায়নি। migration 002 চালানো হয়েছে কি না দেখুন।");else{setRows((data??[]) as Notice[]);setMessage("");}setBusy(false);},[session]);
+ useEffect(()=>{void load();},[load]);
+ if(!session)return <div className="card">নোটিফিকেশন দেখতে <a href="#account">লগইন</a> করুন।</div>;
+ async function markRead(id:string){if(!db)return;const {error}=await db.from("notifications").update({read_at:new Date().toISOString()}).eq("id",id);if(error)setMessage("পঠিত হিসেবে চিহ্নিত করা যায়নি।");else setRows(old=>old.map(n=>n.id===id?{...n,read_at:new Date().toISOString()}:n));}
+ return <section className="notification-list"><div className="module-toolbar"><p>আপনার জমা দেওয়া তথ্যের অবস্থা ও গুরুত্বপূর্ণ বার্তা।</p><button className="secondary-button" onClick={()=>void load()} disabled={busy}>{busy?"লোড হচ্ছে…":"হালনাগাদ"}</button></div>{message&&<p role="status">{message}</p>}{!rows.length&&!busy&&<div className="card empty-state"><span>🔔</span><h2>এখনো কোনো নোটিফিকেশন নেই</h2><p>আপনার তথ্য অনুমোদিত বা বাতিল হলে এখানে জানানো হবে।</p></div>}{rows.map(n=><article className={"card notification-card "+(!n.read_at?"unread":"")} key={n.id}><div><span className="notification-kind">{n.kind==="approved"?"✓":n.kind==="rejected"?"!":"•"}</span><div><h3>{n.title}</h3><p>{n.body}</p><small>{new Date(n.created_at).toLocaleString("bn-BD")}</small></div></div><div className="notification-actions">{n.submission_id&&<a href={"#item/"+n.submission_id}>তথ্য দেখুন</a>}{!n.read_at&&<button className="secondary-button" onClick={()=>void markRead(n.id)}>পঠিত হয়েছে</button>}</div></article>)}</section>;
+}

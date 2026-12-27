@@ -1,30 +1,43 @@
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { db, categories } from "../lib/supabase";
-
+type Village={id:string;name:string;district:string;upazila:string};
+async function sanitizeImage(file:File):Promise<Blob>{
+ const bitmap=await createImageBitmap(file);
+ try{
+  const scale=Math.min(1,1600/Math.max(bitmap.width,bitmap.height));
+  const canvas=document.createElement("canvas");
+  canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  const context=canvas.getContext("2d");if(!context)throw new Error("Canvas unavailable");
+  context.drawImage(bitmap,0,0,canvas.width,canvas.height);
+  return await new Promise<Blob>((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Image conversion failed")),"image/webp",0.82));
+ }finally{bitmap.close();}
+}
 export default function Submit({ session }: { session: Session | null }) {
-  const [msg, setMsg] = useState("");
-  const [busy, setBusy] = useState(false);
-  if (!session) return <p className="card">তথ্য দিতে আগে <a href="#account">লগইন</a> করুন।</p>;
-  async function send(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const form = e.currentTarget, f = new FormData(form);
-    const get = (k: string) => String(f.get(k) ?? "").trim();
-    if (get("contact") && !f.get("consent")) return setMsg("নম্বর প্রকাশের অনুমতিতে টিক দিন।");
-    setBusy(true);
-    const { error } = await db!.from("submissions").insert({ category: get("category"), village: get("village"), title: get("title"), body: get("body"), contact: get("contact") || null, contact_public_consent: Boolean(f.get("consent")) });
-    setBusy(false);
-    if (error) return setMsg("জমা হয়নি। সব ঘর ঠিক আছে কিনা দেখুন।");
-    form.reset(); setMsg("জমা হয়েছে। যাচাইয়ের পর দেখা যাবে।");
-  }
-  return <form className="card submit-card" onSubmit={send}>
-    <p className="form-hint">সঠিক ও যাচাইযোগ্য তথ্য দিন। জমা দেওয়ার পর প্রশাসকের অনুমোদন হলে প্রকাশিত হবে।</p>
-    <select name="category" aria-label="বিভাগ">{categories.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>
-    <input name="village" aria-label="গ্রাম" placeholder="গ্রামের নাম লিখুন" required maxLength={100} />
-    <input name="title" placeholder="শিরোনাম" aria-label="শিরোনাম" required maxLength={120} />
-    <textarea name="body" placeholder="বিবরণ" aria-label="বিবরণ" required maxLength={3000} />
-    <input name="contact" type="tel" placeholder="ফোন (ঐচ্ছিক)" aria-label="ফোন" maxLength={20} />
-    <label><input type="checkbox" name="consent" /> আমার দেওয়া ফোন নম্বরটি প্রকাশ্যে দেখানোর অনুমতি দিচ্ছি।</label>
-    <button className="form-submit" disabled={busy}>{busy ? "জমা হচ্ছে…" : "তথ্য জমা দিন"}</button><p role="status">{msg}</p>
-  </form>;
+ const [msg,setMsg]=useState(""),[category,setCategory]=useState(categories[0][0]),[busy,setBusy]=useState(false),[villages,setVillages]=useState<Village[]>([]),[villageId,setVillageId]=useState(""),[file,setFile]=useState<File|null>(null);
+ const latitudeRef=useRef<HTMLInputElement>(null),longitudeRef=useRef<HTMLInputElement>(null);
+ function locate(){if(!navigator.geolocation){setMsg("এই ব্রাউজারে অবস্থান সেবা নেই।");return;}setMsg("আপনার অবস্থান নেওয়া হচ্ছে…");navigator.geolocation.getCurrentPosition(position=>{if(latitudeRef.current)latitudeRef.current.value=String(position.coords.latitude);if(longitudeRef.current)longitudeRef.current.value=String(position.coords.longitude);setMsg("অবস্থান যুক্ত হয়েছে। প্রকাশের আগে তথ্য যাচাই করা হবে।");},()=>setMsg("অবস্থান পাওয়া যায়নি। ব্রাউজারে Location permission দিন অথবা স্থানাঙ্ক হাতে লিখুন।"),{enableHighAccuracy:true,timeout:12000,maximumAge:60000});}
+ const guidance:Record<string,string>={agriculture:"ফসলের নাম, জমির পরিমাণ, চাষের সময়, খরচ বা ফলনের অভিজ্ঞতা লিখুন।",seeds:"বীজের নাম/জাত, পরিমাণ, সংগ্রহের স্থান, মৌসুম ও বিনিময় বা বিক্রির তথ্য দিন।",plants:"গাছের স্থানীয় নাম, কোথায় দেখা যায়, ফুল-ফল বা পরিবেশগত গুরুত্ব লিখুন।",waste:"বর্জ্যের ধরন, সমস্যার স্থান, পরিমাণ এবং নিরাপদ ব্যবস্থাপনার উপায় লিখুন।",market:"পণ্য, একক, দাম, বাজার/এলাকা এবং দাম জানানোর তারিখ উল্লেখ করুন।",services:"সেবা বা যন্ত্রের নাম, এলাকা, ভাড়া/খরচ, সময় ও যোগাযোগের উপায় লিখুন।",questions:"প্রশ্নটি স্পষ্ট করে লিখুন; সম্ভব হলে বিষয়, শ্রেণি বা প্রয়োজনীয় প্রেক্ষাপট দিন।"};
+ useEffect(()=>{let live=true;const client=db;async function load(){if(!client)return;const {data}=await client.from("villages").select("id,name,district,upazila").order("name");if(live)setVillages((data??[]) as Village[]);}void load();return()=>{live=false}},[]);
+ if(!session)return <p className="card">তথ্য দিতে আগে <a href="#account">লগইন</a> করুন।</p>;
+ const userId=session.user.id;
+ async function send(e:FormEvent<HTMLFormElement>){e.preventDefault();const client=db;if(!client)return;const form=e.currentTarget,f=new FormData(form),get=(k:string)=>String(f.get(k)??"").trim();if(get("contact")&&!f.get("consent")){setMsg("নম্বর প্রকাশের অনুমতিতে টিক দিন।");return;}if(file&&!f.get("image_consent")){setMsg("ছবিটি প্রকাশের অনুমতি দিতে টিক দিন।");return;}if(file&&(file.size>5*1024*1024||!["image/jpeg","image/png","image/webp"].includes(file.type))){setMsg("ছবি JPG, PNG বা WebP হতে হবে এবং সর্বোচ্চ ৫ MB।");return;}const village=villages.find(v=>v.id===villageId);if(!village&&!get("village")){setMsg("গ্রামের নাম লিখুন অথবা তালিকা থেকে নির্বাচন করুন।");return;}const lat=get("latitude")?Number(get("latitude")):null,lon=get("longitude")?Number(get("longitude")):null;if((lat===null)!==(lon===null)){setMsg("মানচিত্রের জন্য অক্ষাংশ ও দ্রাঘিমাংশ দুটিই দিতে হবে।");return;}if(lat!==null&&!f.get("location_consent")){setMsg("মানচিত্রে অবস্থান প্রকাশের অনুমতি দিতে টিক দিন।");return;}if((lat!==null&&(!Number.isFinite(lat)||lat < -90||lat>90))||(lon!==null&&(!Number.isFinite(lon)||lon < -180||lon>180))){setMsg("অক্ষাংশ বা দ্রাঘিমাংশ সঠিক নয়।");return;}
+ setBusy(true);setMsg("");let imagePath:string|null=null;
+ if(file){try{const safeImage=await sanitizeImage(file);if(safeImage.size>5*1024*1024)throw new Error("Image too large");imagePath=userId+"/"+crypto.randomUUID()+".webp";const {error:uploadError}=await client.storage.from("submission-media").upload(imagePath,safeImage,{contentType:"image/webp",upsert:false});if(uploadError)throw uploadError;}catch{setBusy(false);setMsg("ছবি প্রস্তুত বা আপলোড হয়নি। অন্য ছবি চেষ্টা করুন।");return;}}
+ const {error}=await client.from("submissions").insert({category:get("category"),village:village?.name??get("village"),village_id:village?.id??null,title:get("title"),body:get("body"),contact:get("contact")||null,contact_public_consent:Boolean(f.get("consent")),latitude:lat,longitude:lon,location_public_consent:Boolean(f.get("location_consent")),image_path:imagePath,image_public_consent:Boolean(f.get("image_consent"))});
+ if(error&&imagePath)await client.storage.from("submission-media").remove([imagePath]);setBusy(false);if(error){setMsg("জমা হয়নি। প্রয়োজনীয় ঘর ও ডেটাবেজ migration পরীক্ষা করুন।");return;}form.reset();setCategory(categories[0][0]);setVillageId("");setFile(null);setMsg("তথ্য জমা হয়েছে। যাচাইয়ের পর প্রকাশিত হবে।");
+ }
+ return <form className="card submit-card" onSubmit={send}>
+ <p className="form-hint">{guidance[category]} সঠিক ও যাচাইযোগ্য তথ্য দিন; অনুমোদনের পর প্রকাশিত হবে।</p>
+ <select name="category" aria-label="বিভাগ" value={category} onChange={e=>setCategory(e.target.value)}>{categories.map(([k,n])=><option key={k} value={k}>{n}</option>)}</select>
+ {villages.length>0&&<label>কমিউনিটি / গ্রাম<select value={villageId} onChange={e=>setVillageId(e.target.value)}><option value="">তালিকায় নেই—নিচে নাম লিখব</option>{villages.map(v=><option key={v.id} value={v.id}>{v.name}{v.upazila?" · "+v.upazila:""}{v.district?" · "+v.district:""}</option>)}</select></label>}
+ <input name="village" aria-label="গ্রাম" placeholder="গ্রামের নাম লিখুন (তালিকায় না থাকলে)" maxLength={100} required={!villageId} disabled={!!villageId}/>
+ <input name="title" placeholder="শিরোনাম" aria-label="শিরোনাম" required maxLength={120}/>
+ <textarea name="body" placeholder="বিস্তারিত বিবরণ" aria-label="বিবরণ" required maxLength={3000}/>
+ <div className="location-inputs"><label>অক্ষাংশ (ঐচ্ছিক)<input ref={latitudeRef} name="latitude" type="number" min="-90" max="90" step="any" placeholder="যেমন 23.45"/></label><label>দ্রাঘিমাংশ (ঐচ্ছিক)<input ref={longitudeRef} name="longitude" type="number" min="-180" max="180" step="any" placeholder="যেমন 90.12"/></label></div><button type="button" className="secondary-button" onClick={locate}>⌖ আমার বর্তমান অবস্থান নিন</button><label><input type="checkbox" name="location_consent"/> আমার দেওয়া অবস্থান মানচিত্রে সবার জন্য প্রকাশ করতে সম্মতি দিচ্ছি।</label>
+ <label className="upload-field">ছবি যোগ করুন (ঐচ্ছিক, সর্বোচ্চ ৫ MB)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setFile(e.target.files?.[0]??null)}/>{file&&<small>{file.name} · {(file.size/1024/1024).toFixed(2)} MB</small>}</label><label><input type="checkbox" name="image_consent"/> ছবিটি প্রকাশের অধিকার আমার আছে এবং এটি সবার জন্য দেখাতে সম্মতি দিচ্ছি।</label>
+ <input name="contact" type="tel" placeholder="ফোন (ঐচ্ছিক)" aria-label="ফোন" maxLength={20}/>
+ <label><input type="checkbox" name="consent"/> আমার দেওয়া ফোন নম্বরটি প্রকাশ্যে দেখানোর অনুমতি দিচ্ছি।</label>
+ <button className="form-submit" disabled={busy}>{busy?"জমা হচ্ছে…":"তথ্য জমা দিন"}</button><p role="status">{msg}</p>
+ </form>;
 }

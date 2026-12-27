@@ -45,6 +45,30 @@
 - গ্রাম-নিরপেক্ষ ব্র্যান্ডিং; জমা দেওয়ার সময় নিজ গ্রামের নাম দেওয়া যায়
 - ভবিষ্যৎ কোড আপডেটের জন্য Git-based `update.bat`
 
+## নতুন কমিউনিটি মডিউল চালু করা (একবার)
+
+আগের `001_init.sql` চালানো থাকলে এখন Supabase Dashboard → SQL Editor খুলে `supabase/SETUP_AFTER_001.sql` ফাইলের সম্পূর্ণ SQL একবারে চালান। এই একক ফাইলে 002–010-এর সব অতিরিক্ত schema, RLS policy, private image storage, multi-village, discussion, notification ও reporting setup ধারাবাহিকভাবে রয়েছে। আলাদা migration ফাইলগুলো version history ও ভবিষ্যৎ পরিবর্তনের জন্য রাখা হয়েছে।
+
+SQL চালানোর আগে Supabase project-এর backup/export রাখা ভালো। স্ক্রিপ্টটি সফল হলে অতিরিক্ত SQL চালানোর প্রয়োজন নেই। কোনো error হলে একই স্ক্রিপ্ট বারবার না চালিয়ে error message যাচাই করুন।
+
+**গ্রাম প্রশাসন:** প্রথমে Global Admin হিসেবে `গ্রাম পরিচালনা` থেকে গ্রাম যোগ করুন। এরপর সদস্যের Supabase Auth UUID দিয়ে সেই গ্রামের Moderator/Admin নিয়োগ করুন।
+
+**ছবি ও মানচিত্র:** ছবি সর্বোচ্চ ৫ MB JPG/PNG/WebP; private Storage bucket-এ থাকে এবং অনুমোদনের পর signed URL দিয়ে দেখানো হয়। অবস্থান বা ছবি প্রকাশের আগে আলাদা সম্মতি দিতে হয়। অবস্থান যোগ করতে ব্রাউজারের Location permission লাগতে পারে।
+
+## এই আপডেটে যোগ হওয়া সুবিধা
+
+- নিজের জমা দেওয়া তথ্য ও অনুমোদনের অবস্থা দেখা
+- অপেক্ষমাণ তথ্য সম্পাদনা এবং নিজের তথ্য মুছে ফেলা
+- প্রশাসকের জন্য অপেক্ষমাণ/অনুমোদিত/বাতিল তথ্য আলাদা করে দেখা
+- কৃষি খরচ, বিক্রয় আয় ও সম্ভাব্য লাভ-ক্ষতির ক্যালকুলেটর
+- ইনস্টলযোগ্য PWA shell এবং মৌলিক offline app-shell cache
+- বহু-গ্রামের তালিকা, গ্রামভিত্তিক তথ্য ফিল্টার এবং Moderator/Admin নিয়োগ
+- সম্মতিসহ স্থানাঙ্ক, OpenStreetMap-ভিত্তিক কমিউনিটি মানচিত্র
+- ব্যক্তিগত Storage bucket-এ নিরাপদ ছবি আপলোড
+- তথ্য অনুমোদন/বাতিলে in-app notification
+- তথ্যের বিস্তারিত পাতায় moderated discussion / Q&A
+- অনুপযুক্ত বা ঝুঁকিপূর্ণ তথ্য রিপোর্ট এবং মডারেশন queue
+
 ## গুরুত্বপূর্ণ সীমা
 
-এটি উন্নত করা প্রথম কার্যকর সংস্করণ, এখনো পূর্ণাঙ্গ production deployment নয়। বাস্তব login/data কাজ করতে Supabase project যুক্ত ও security policy পরীক্ষা করতে হবে। GitHub repository তৈরি ও প্রথমবার সংযোগ না করা পর্যন্ত স্বয়ংক্রিয় update কাজ করবে না। মানচিত্র, ছবি আপলোড, পূর্ণাঙ্গ notification, offline PWA, কৃষি ক্যালকুলেটর, বহু-গ্রাম প্রশাসনিক dashboard এবং data migration এখনো আলাদা উন্নয়ন।
+এটি উন্নত করা প্রথম কার্যকর সংস্করণ, এখনো পূর্ণাঙ্গ production deployment নয়। বাস্তব login/data কাজ করতে Supabase project যুক্ত ও security policy পরীক্ষা করতে হবে। GitHub repository তৈরি ও প্রথমবার সংযোগ না করা পর্যন্ত স্বয়ংক্রিয় update কাজ করবে না। ব্রাউজার Push Notification (VAPID/সার্ভার সেটআপ প্রয়োজন), live multi-marker GIS, ছবি resize/EXIF stripping, advanced analytics এবং production hosting এখনও আলাদা কাজ। Supabase SQL migration 002–007 চালানো ছাড়া নতুন ডেটাবেস মডিউলগুলো কাজ করবে না।
