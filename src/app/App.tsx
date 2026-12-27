@@ -72,7 +72,8 @@ export default function App() {
       .then(({ data }) => {
         const globalAdmin = data?.role === "admin";
         setAdmin(globalAdmin);
-        if (data?.default_village_id) setSelectedVillage(current => current || data.default_village_id);
+        const preferredVillage = data?.default_village_id;
+        if (preferredVillage) setSelectedVillage(current => current || preferredVillage);
         if (globalAdmin) setCanModerate(true);
         else db?.from("village_members").select("role").eq("user_id", session.user.id).in("role", ["moderator","admin"])
           .then(({ data: memberships }) => setCanModerate((memberships ?? []).length > 0));
