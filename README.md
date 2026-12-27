@@ -47,19 +47,9 @@
 
 ## নতুন কমিউনিটি মডিউল চালু করা (একবার)
 
-আগের 001 migration চালানো থাকলে Supabase Dashboard → SQL Editor-এ নিচের migration ফাইলগুলো **ক্রম অনুযায়ী একবার করে** চালান:
+আগের `001_init.sql` চালানো থাকলে এখন Supabase Dashboard → SQL Editor খুলে `supabase/SETUP_AFTER_001.sql` ফাইলের সম্পূর্ণ SQL একবারে চালান। এই একক ফাইলে 002–010-এর সব অতিরিক্ত schema, RLS policy, private image storage, multi-village, discussion, notification ও reporting setup ধারাবাহিকভাবে রয়েছে। আলাদা migration ফাইলগুলো version history ও ভবিষ্যৎ পরিবর্তনের জন্য রাখা হয়েছে।
 
-1. `002_community_modules.sql` — বহু-গ্রাম কাঠামো, সদস্য ও দায়িত্ব, মানচিত্রের স্থানাঙ্ক, ব্যক্তিগত Storage bucket এবং নোটিফিকেশন।
-2. `003_media_visibility.sql` — অনুমোদিত ছবির নিরাপদ signed URL পড়ার নীতি।
-3. `004_village_moderation_read.sql` — গ্রামের মডারেটরদের নিজ গ্রামের অপেক্ষমাণ তথ্য দেখার অনুমতি।
-4. `005_community_discussions.sql` — প্রশ্ন/তথ্যের নিচে মন্তব্য ও উত্তর।
-5. `006_public_discussion_read.sql` — প্রকাশিত মন্তব্য সবার পড়ার অনুমতি।
-6. `007_privacy_and_realtime.sql` — ছবি ও অবস্থান প্রকাশের স্পষ্ট সম্মতি এবং নোটিফিকেশনের realtime publication।
-7. `008_backfill_existing_villages.sql` — আগের জমা দেওয়া গ্রামের নাম থেকে village directory তৈরি ও পুরোনো তথ্য যুক্ত করা।
-8. `009_account_profile_settings.sql` — নিজের প্রদর্শিত নাম ও পছন্দের গ্রাম পরিবর্তনের নিরাপদ অনুমতি।
-9. `010_content_reporting.sql` — ভুল, অনিরাপদ বা গোপনীয়তা-লঙ্ঘনকারী তথ্য রিপোর্ট ও মডারেশন।
-
-Migration চালানোর আগে Supabase project-এর backup/export রাখা ভালো। প্রতিটি SQL সফল হলে পরেরটি চালান। কোনো migration-এ error হলে একই migration বারবার না চালিয়ে error message যাচাই করুন।
+SQL চালানোর আগে Supabase project-এর backup/export রাখা ভালো। স্ক্রিপ্টটি সফল হলে অতিরিক্ত SQL চালানোর প্রয়োজন নেই। কোনো error হলে একই স্ক্রিপ্ট বারবার না চালিয়ে error message যাচাই করুন।
 
 **গ্রাম প্রশাসন:** প্রথমে Global Admin হিসেবে `গ্রাম পরিচালনা` থেকে গ্রাম যোগ করুন। এরপর সদস্যের Supabase Auth UUID দিয়ে সেই গ্রামের Moderator/Admin নিয়োগ করুন।
 
