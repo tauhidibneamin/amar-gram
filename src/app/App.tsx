@@ -53,7 +53,11 @@ export default function App() {
       setRoute(nextRoute);
       setMenuOpen(false);
       // Keep native in-page anchors working; start new pages at the top.
-      if (!nextRoute || !document.getElementById(nextRoute)) window.scrollTo(0, 0);
+      // Let React render the destination first. Preserve real in-page anchors;
+      // route-only hashes should open the new page at its top.
+      window.requestAnimationFrame(() => {
+        if (nextRoute && !document.getElementById(nextRoute)) window.scrollTo({ top: 0, behavior: "auto" });
+      });
     };
     addEventListener("hashchange", f);
     db?.auth.getSession().then(({ data }) => setSession(data.session));
@@ -136,14 +140,17 @@ export default function App() {
         <a className="header-cta" href="#submit">তথ্য যোগ করুন <span>↗</span></a>
       </nav>
       <button className={"menu-toggle "+(menuOpen?"open":"")} type="button" aria-label={menuOpen?"মেনু বন্ধ করুন":"মেনু খুলুন"} aria-expanded={menuOpen} aria-controls="site-menu" onClick={()=>setMenuOpen(v=>!v)}><span></span><span></span><span></span><b>মেনু</b></button>
-      {menuOpen && <><button className="menu-backdrop" aria-label="মেনু বন্ধ করুন" onClick={()=>setMenuOpen(false)}></button><nav id="site-menu" className="site-menu" aria-label="সম্পূর্ণ ওয়েবসাইট মেনু">
+      {menuOpen && <><button className="menu-backdrop" aria-label="মেনু বন্ধ করুন" onClick={()=>setMenuOpen(false)}></button><nav id="site-menu" className="site-menu" aria-label="সম্পূর্ণ ওয়েবসাইট মেনু" onClick={event => { if ((event.target as HTMLElement).closest("a")) setMenuOpen(false); }}>
         <div className="site-menu-heading"><div><strong>আপনার গ্রামের সব সেবা</strong><small>প্রয়োজনীয় পাতা ও সুবিধা</small></div><button type="button" className="menu-close" onClick={()=>setMenuOpen(false)} aria-label="বন্ধ করুন">×</button></div>
         <div className="site-menu-grid">
           <a href="#">🏡 হোম</a><a href="#map">📍 গ্রামের মানচিত্র</a><a href="#categories">🗂️ সব বিভাগ</a><a href="#calculator">🧮 কৃষি হিসাব</a>
           <a href="#submit">✍️ তথ্য যোগ করুন</a><a href="#register">🆕 নতুন নিবন্ধন</a><a href="#account">🔐 লগইন</a><a href="#my-items">📚 আমার জমা দেওয়া তথ্য</a>
-          <a href="#notifications">🔔 নোটিফিকেশন</a><a href="#questions">❓ প্রশ্ন ও শিক্ষা</a>
-          {canModerate && <a href="#admin">🛡️ তথ্য যাচাই</a>}{admin && <a href="#villages">🏘️ গ্রাম পরিচালনা</a>}
+          <a href="#notifications">🔔 নোটিফিকেশন</a>
+          {canModerate && <><a href="#admin">🛡️ তথ্য যাচাই</a><a href="#reports">🚩 রিপোর্ট পর্যালোচনা</a><a href="#discussions">💬 মন্তব্য যাচাই</a></>}
+          {admin && <a href="#villages">🏘️ গ্রাম পরিচালনা</a>}
         </div>
+        <div className="site-menu-section-label">বিষয়ভিত্তিক বিভাগ</div>
+        <div className="site-menu-grid site-menu-categories">{categories.map(([key, name]) => <a key={key} href={"#" + key}><span>{icons[key]}</span>{name.replace(/^\\S+\\s/, "")}</a>)}</div>
         <div className="site-menu-footer">গ্রামের তথ্য • মানুষের সহযোগিতা</div>
       </nav></>}
     </header>
