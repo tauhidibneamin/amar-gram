@@ -91,7 +91,7 @@ export default function VillageMap({ villageId }: { villageId?: string }) {
       if (map.current) { map.current.remove(); map.current = null; markers.current = null; baseLayer.current = null; }
       setMapReady(false);
     };
-  }, [places.length > 0]);
+  }, []);
 
   useEffect(() => {
     if (!mapReady || !map.current || !window.L) return;
@@ -144,18 +144,16 @@ export default function VillageMap({ villageId }: { villageId?: string }) {
       <div className="map-toolbar-actions"><input aria-label="গ্রাম খুঁজুন" placeholder="গ্রামের নাম দিয়ে ফিল্টার" value={village} onChange={event => setVillage(event.target.value)} /><button type="button" className="map-layer-toggle" onClick={() => setSatellite(value => !value)} disabled={!mapReady} aria-pressed={satellite}><span aria-hidden="true">{satellite ? "🗺️" : "🛰️"}</span>{satellite ? "সাধারণ মানচিত্র" : "স্যাটেলাইট"}</button></div>
     </div>
     {message && <p role="status">{message}</p>}
-    {loading ? <p>মানচিত্রের তথ্য লোড হচ্ছে…</p> : !places.length ?
-      <div className="card empty-state"><span>📍</span><h2>এখনো মানচিত্রে কোনো স্থান নেই</h2><p>তথ্য জমা দেওয়ার সময় মানচিত্রে পিন বসিয়ে অবস্থান প্রকাশের সম্মতি দিলে অনুমোদনের পর এখানে দেখা যাবে।</p><a className="primary-btn" href="#submit">স্থান-সহ তথ্য যোগ করুন</a></div>
-      : <>
-        <div className="community-map-canvas" ref={host} role="application" aria-label="অনুমোদিত কমিউনিটি স্থানের ইন্টার‌্যাকটিভ মানচিত্র" />
-        <div className="map-layout">
-          <div className="map-place-list"><h3>চিহ্নিত স্থান ({places.length})</h3>{places.map(place =>
-            <button type="button" className={"map-place " + (active?.id === place.id ? "active" : "")} key={place.id} onClick={() => setSelected(place)}>
-              <strong>{place.title}</strong><span>{place.village} · {place.category}</span>
-            </button>
-          )}</div>
-          {active && <article className="card map-selected"><h3>{active.title}</h3><p>{active.body}</p><small>{active.village} · {active.latitude.toFixed(5)}, {active.longitude.toFixed(5)}</small><a href={"#item/" + active.id}>বিস্তারিত দেখুন ↗</a><a href={"https://www.openstreetmap.org/?mlat=" + active.latitude + "&mlon=" + active.longitude + "#map=16/" + active.latitude + "/" + active.longitude} target="_blank" rel="noreferrer">OpenStreetMap-এ খুলুন ↗</a></article>}
-        </div>
-      </>}
+    {loading && <p>মানচিত্রের তথ্য লোড হচ্ছে…</p>}
+    <div className="community-map-canvas" ref={host} role="application" aria-label="অনুমোদিত কমিউনিটি স্থানের ইন্টার‌্যাকটিভ মানচিত্র" />
+    {!loading && !places.length && <div className="card empty-state map-empty-note"><span>📍</span><h2>এখনো মানচিত্রে কোনো স্থান নেই</h2><p>তথ্য জমা দেওয়ার সময় মানচিত্রে পিন বসিয়ে অবস্থান প্রকাশের সম্মতি দিলে অনুমোদনের পর এখানে দেখা যাবে।</p><a className="primary-btn" href="#submit">স্থান-সহ তথ্য যোগ করুন</a></div>}
+    {places.length > 0 && <div className="map-layout">
+      <div className="map-place-list"><h3>চিহ্নিত স্থান ({places.length})</h3>{places.map(place =>
+        <button type="button" className={"map-place " + (active?.id === place.id ? "active" : "")} key={place.id} onClick={() => setSelected(place)}>
+          <strong>{place.title}</strong><span>{place.village} · {place.category}</span>
+        </button>
+      )}</div>
+      {active && <article className="card map-selected"><h3>{active.title}</h3><p>{active.body}</p><small>{active.village} · {active.latitude.toFixed(5)}, {active.longitude.toFixed(5)}</small><a href={"#item/" + active.id}>বিস্তারিত দেখুন ↗</a><a href={"https://www.openstreetmap.org/?mlat=" + active.latitude + "&mlon=" + active.longitude + "#map=16/" + active.latitude + "/" + active.longitude} target="_blank" rel="noreferrer">OpenStreetMap-এ খুলুন ↗</a></article>}
+    </div>}
   </div>;
 }
