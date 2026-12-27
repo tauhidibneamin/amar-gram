@@ -2,6 +2,17 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { db, categories } from "../lib/supabase";
 type Village={id:string;name:string;district:string;upazila:string};
+async function sanitizeImage(file:File):Promise<Blob>{
+ const bitmap=await createImageBitmap(file);
+ try{
+  const scale=Math.min(1,1600/Math.max(bitmap.width,bitmap.height));
+  const canvas=document.createElement("canvas");
+  canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  const context=canvas.getContext("2d");if(!context)throw new Error("Canvas unavailable");
+  context.drawImage(bitmap,0,0,canvas.width,canvas.height);
+  return await new Promise<Blob>((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Image conversion failed")),"image/webp",0.82));
+ }finally{bitmap.close();}
+}
 export default function Submit({ session }: { session: Session | null }) {
  const [msg,setMsg]=useState(""),[category,setCategory]=useState(categories[0][0]),[busy,setBusy]=useState(false),[villages,setVillages]=useState<Village[]>([]),[villageId,setVillageId]=useState(""),[file,setFile]=useState<File|null>(null);
  const latitudeRef=useRef<HTMLInputElement>(null),longitudeRef=useRef<HTMLInputElement>(null);
@@ -12,7 +23,7 @@ export default function Submit({ session }: { session: Session | null }) {
  const userId=session.user.id;
  async function send(e:FormEvent<HTMLFormElement>){e.preventDefault();const client=db;if(!client)return;const form=e.currentTarget,f=new FormData(form),get=(k:string)=>String(f.get(k)??"").trim();if(get("contact")&&!f.get("consent")){setMsg("নম্বর প্রকাশের অনুমতিতে টিক দিন।");return;}if(file&&!f.get("image_consent")){setMsg("ছবিটি প্রকাশের অনুমতি দিতে টিক দিন।");return;}if(file&&(file.size>5*1024*1024||!["image/jpeg","image/png","image/webp"].includes(file.type))){setMsg("ছবি JPG, PNG বা WebP হতে হবে এবং সর্বোচ্চ ৫ MB।");return;}const village=villages.find(v=>v.id===villageId);if(!village&&!get("village")){setMsg("গ্রামের নাম লিখুন অথবা তালিকা থেকে নির্বাচন করুন।");return;}const lat=get("latitude")?Number(get("latitude")):null,lon=get("longitude")?Number(get("longitude")):null;if((lat===null)!==(lon===null)){setMsg("মানচিত্রের জন্য অক্ষাংশ ও দ্রাঘিমাংশ দুটিই দিতে হবে।");return;}if(lat!==null&&!f.get("location_consent")){setMsg("মানচিত্রে অবস্থান প্রকাশের অনুমতি দিতে টিক দিন।");return;}if((lat!==null&&(!Number.isFinite(lat)||lat < -90||lat>90))||(lon!==null&&(!Number.isFinite(lon)||lon < -180||lon>180))){setMsg("অক্ষাংশ বা দ্রাঘিমাংশ সঠিক নয়।");return;}
  setBusy(true);setMsg("");let imagePath:string|null=null;
- if(file){const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";imagePath=userId+"/"+crypto.randomUUID()+"."+ext;const {error:uploadError}=await client.storage.from("submission-media").upload(imagePath,file,{contentType:file.type,upsert:false});if(uploadError){setBusy(false);setMsg("ছবি আপলোড হয়নি। migration 002 ও Storage policy পরীক্ষা করুন।");return;}}
+ if(file){try{const safeImage=await sanitizeImage(file);if(safeImage.size>5*1024*1024)throw new Error("Image too large");imagePath=userId+"/"+crypto.randomUUID()+".webp";const {error:uploadError}=await client.storage.from("submission-media").upload(imagePath,safeImage,{contentType:"image/webp",upsert:false});if(uploadError)throw uploadError;}catch{setBusy(false);setMsg("ছবি প্রস্তুত বা আপলোড হয়নি। অন্য ছবি চেষ্টা করুন।");return;}}
  const {error}=await client.from("submissions").insert({category:get("category"),village:village?.name??get("village"),village_id:village?.id??null,title:get("title"),body:get("body"),contact:get("contact")||null,contact_public_consent:Boolean(f.get("consent")),latitude:lat,longitude:lon,location_public_consent:Boolean(f.get("location_consent")),image_path:imagePath,image_public_consent:Boolean(f.get("image_consent"))});
  if(error&&imagePath)await client.storage.from("submission-media").remove([imagePath]);setBusy(false);if(error){setMsg("জমা হয়নি। প্রয়োজনীয় ঘর ও ডেটাবেজ migration পরীক্ষা করুন।");return;}form.reset();setCategory(categories[0][0]);setVillageId("");setFile(null);setMsg("তথ্য জমা হয়েছে। যাচাইয়ের পর প্রকাশিত হবে।");
  }
