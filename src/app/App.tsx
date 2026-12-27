@@ -30,6 +30,7 @@ export default function App() {
   const [route, setRoute] = useState(location.hash.slice(1));
   const [session, setSession] = useState<Session | null>(null);
   const [admin, setAdmin] = useState(false);
+  const [canModerate, setCanModerate] = useState(false);
   const [unread, setUnread] = useState(0);
   const [villages, setVillages] = useState<{id:string;name:string;district:string}[]>([]);
   const [selectedVillage, setSelectedVillage] = useState("");
@@ -64,9 +65,16 @@ export default function App() {
     return () => observer.disconnect();
   }, [route]);
   useEffect(() => {
-    setAdmin(false);
-    if (db && session) db.from("profiles").select("role").eq("id", session.user.id).single()
-      .then(({ data }) => setAdmin(data?.role === "admin"));
+    setAdmin(false); setCanModerate(false);
+    if (!db || !session) return;
+    db.from("profiles").select("role").eq("id", session.user.id).single()
+      .then(({ data }) => {
+        const globalAdmin = data?.role === "admin";
+        setAdmin(globalAdmin);
+        if (globalAdmin) setCanModerate(true);
+        else db?.from("village_members").select("role").eq("user_id", session.user.id).in("role", ["moderator","admin"])
+          .then(({ data: memberships }) => setCanModerate((memberships ?? []).length > 0));
+      });
   }, [session]);
   useEffect(() => {
     if (!db) return;
@@ -89,7 +97,7 @@ export default function App() {
       <a className="brand" href="#" aria-label="আমার গ্রাম হোম">
         <span className="brand-mark">🌿</span><span>আমার গ্রাম<small>গ্রামের তথ্য, মানুষের সহযোগিতা</small></span>
       </a>
-      <div className="header-links"><select className="village-switcher" aria-label="গ্রাম নির্বাচন" value={selectedVillage} onChange={e=>setSelectedVillage(e.target.value)}><option value="">সব গ্রামের তথ্য</option>{villages.map(v=><option key={v.id} value={v.id}>{v.name}{v.district?" · "+v.district:""}</option>)}</select><a href="#agriculture">কৃষি</a><a href="#plants">প্রকৃতি</a><a href="#questions">শিক্ষা</a><a href="#calculator">কৃষি হিসাব</a><a href="#map">মানচিত্র</a><a href="#notifications">নোটিশ{unread>0?" ("+unread+")":""}</a><a href="#my-items">আমার তথ্য</a>{admin && <><a href="#villages">গ্রাম পরিচালনা</a><a href="#admin">অ্যাডমিন</a></>}<a className="header-cta" href="#submit">তথ্য যোগ করুন <span>↗</span></a></div>
+      <div className="header-links"><select className="village-switcher" aria-label="গ্রাম নির্বাচন" value={selectedVillage} onChange={e=>setSelectedVillage(e.target.value)}><option value="">সব গ্রামের তথ্য</option>{villages.map(v=><option key={v.id} value={v.id}>{v.name}{v.district?" · "+v.district:""}</option>)}</select><a href="#agriculture">কৃষি</a><a href="#plants">প্রকৃতি</a><a href="#questions">শিক্ষা</a><a href="#calculator">কৃষি হিসাব</a><a href="#map">মানচিত্র</a><a href="#notifications">নোটিশ{unread>0?" ("+unread+")":""}</a><a href="#my-items">আমার তথ্য</a>{admin && <a href="#villages">গ্রাম পরিচালনা</a>}{canModerate && <a href="#admin">তথ্য যাচাই</a>}{admin && <a href="#admin">অ্যাডমিন</a>}<a className="header-cta" href="#submit">তথ্য যোগ করুন <span>↗</span></a></div>
     </header>
 
     <main id="main-content">
@@ -123,7 +131,7 @@ export default function App() {
       : route === "villages" && admin ? <section className="inner-page"><a className="back-link" href="#admin">← অ্যাডমিনে ফিরুন</a><span className="eyebrow">কমিউনিটি সেটআপ</span><h1>গ্রাম পরিচালনা</h1><VillageAdmin /></section>
       : route === "calculator" ? <section className="inner-page"><a className="back-link" href="#">← হোমে ফিরুন</a><span className="eyebrow">ফসলের খরচ ও সম্ভাব্য আয়</span><h1>কৃষি হিসাব</h1><p className="page-intro">জমির পরিমাণ, উৎপাদন ও খরচ লিখে সম্ভাব্য লাভ-ক্ষতি হিসাব করুন। এটি আনুমানিক হিসাব—স্থানীয় বাজারদর ও বাস্তব খরচ অনুযায়ী তথ্য দিন।</p><Calculator /></section>
       : route === "submit" ? <section className="inner-page"><a className="back-link" href="#">← হোমে ফিরুন</a><span className="eyebrow">জ্ঞান ভাগ করে নিন</span><h1>নতুন তথ্য যোগ করুন</h1><p className="page-intro">আপনার জানা তথ্য লিখুন। যাচাইয়ের পর তা সবার জন্য প্রকাশিত হবে।</p><Submit session={session} /></section>
-      : route === "admin" && admin ? <section className="inner-page"><a className="back-link" href="#">← হোমে ফিরুন</a><span className="eyebrow">পরিচালনা</span><h1>প্রশাসনিক ড্যাশবোর্ড</h1><p className="page-intro">কমিউনিটির জমা দেওয়া তথ্যের সারসংক্ষেপ ও যাচাইয়ের কাজ এখান থেকে পরিচালনা করুন।</p><AdminDashboard /><List key={"admin-"+selectedVillage} admin villageId={selectedVillage || undefined} /></section>
+      : route === "admin" && canModerate ? <section className="inner-page"><a className="back-link" href="#">← হোমে ফিরুন</a><span className="eyebrow">পরিচালনা</span><h1>তথ্য যাচাই ও পরিচালনা</h1><p className="page-intro">আপনার দায়িত্বাধীন গ্রামের জমা দেওয়া তথ্য যাচাই করুন।</p>{admin && <AdminDashboard />}<List key={"admin-"+selectedVillage} admin villageId={selectedVillage || undefined} /></section>
       : route.startsWith("item/") ? <section className="inner-page"><ItemDetail id={route.slice(5)} /></section>
       : cat ? <section className="inner-page"><a className="back-link" href="#">← সব বিভাগ</a><span className="eyebrow">আমাদের গ্রামের তথ্যভান্ডার</span><h1><span>{icons[cat[0]]}</span> {cat[1].replace(/^\S+\s/, "")}</h1><p className="page-intro">{descriptions[cat[0]]}</p><List key={cat[0]+"-"+selectedVillage} category={cat[0]} villageId={selectedVillage || undefined} /></section>
       : <section className="inner-page"><a className="back-link" href="#">← হোমে ফিরুন</a><h1>পাতাটি পাওয়া যায়নি</h1></section>}
@@ -131,6 +139,6 @@ export default function App() {
     </main>
     <footer className="site-footer"><a className="footer-brand" href="#">🌿 আমার গ্রাম</a><p>গ্রামের তথ্য, মানুষের সহযোগিতা</p><div><a href="#submit">তথ্য যোগ</a><a href="#account">অ্যাকাউন্ট</a><a href="#questions">প্রশ্ন ও শিক্ষা</a><a href="#calculator">কৃষি হিসাব</a><a href="#map">মানচিত্র</a><a href="#notifications">নোটিফিকেশন</a><a href="#my-items">আমার তথ্য</a></div><small>© {new Date().getFullYear()} আমার গ্রাম · গ্রামের তথ্য, মানুষের সহযোগিতা</small></footer>
     <button className="back-to-top" aria-label="উপরে যান" onClick={() => window.scrollTo({top:0,behavior:"smooth"})}>↑</button>
-    <nav className="mobile-nav"><a href="#" className={home ? "active" : ""}><span>⌂</span>হোম</a><a href="#submit" className={route==="submit" ? "active" : ""}><span>＋</span>তথ্য যোগ</a><a href="#account" className={route==="account" ? "active" : ""}><span>◉</span>অ্যাকাউন্ট</a><a href="#calculator" className={route==="calculator" ? "active" : ""}><span>৳</span>হিসাব</a><a href="#map" className={route==="map" ? "active" : ""}><span>⌖</span>মানচিত্র</a>{admin && <a href="#admin"><span>✓</span>যাচাই</a>}</nav>
+    <nav className="mobile-nav"><a href="#" className={home ? "active" : ""}><span>⌂</span>হোম</a><a href="#submit" className={route==="submit" ? "active" : ""}><span>＋</span>তথ্য যোগ</a><a href="#account" className={route==="account" ? "active" : ""}><span>◉</span>অ্যাকাউন্ট</a><a href="#calculator" className={route==="calculator" ? "active" : ""}><span>৳</span>হিসাব</a><a href="#map" className={route==="map" ? "active" : ""}><span>⌖</span>মানচিত্র</a>{canModerate && <a href="#admin"><span>✓</span>যাচাই</a>}</nav>
   </div>;
 }
