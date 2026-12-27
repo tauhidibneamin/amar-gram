@@ -34,6 +34,7 @@ export default function VillageMap({ villageId }: { villageId?: string }) {
   const [message, setMessage] = useState("");
   const [village, setVillage] = useState("");
   const [loading, setLoading] = useState(true);
+  const [mapReady, setMapReady] = useState(false);
   const host = useRef<HTMLDivElement>(null);
   const map = useRef<any>(null);
   const markers = useRef<any>(null);
@@ -80,16 +81,18 @@ export default function VillageMap({ villageId }: { villageId?: string }) {
       }).addTo(instance);
       map.current = instance;
       markers.current = L.featureGroup().addTo(instance);
+      setMapReady(true);
       window.setTimeout(() => instance.invalidateSize(), 120);
     }).catch(() => { if (alive) setMessage("মানচিত্র লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন; নিচের স্থানতালিকা ব্যবহার করতে পারবেন।"); });
     return () => {
       alive = false;
       if (map.current) { map.current.remove(); map.current = null; markers.current = null; }
+      setMapReady(false);
     };
   }, [places.length > 0]);
 
   useEffect(() => {
-    if (!map.current || !markers.current || !window.L) return;
+    if (!mapReady || !map.current || !markers.current || !window.L) return;
     const L = window.L;
     markers.current.clearLayers();
     places.forEach(place => {
@@ -108,7 +111,7 @@ export default function VillageMap({ villageId }: { villageId?: string }) {
     });
     if (places.length > 1) map.current.fitBounds(markers.current.getBounds().pad(0.16), { maxZoom: 15 });
     else if (places.length === 1) map.current.setView([places[0].latitude, places[0].longitude], 15);
-  }, [places]);
+  }, [places, mapReady]);
 
   useEffect(() => {
     if (!map.current || !selected) return;
