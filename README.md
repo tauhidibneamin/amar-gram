@@ -47,7 +47,7 @@
 
 ## নতুন কমিউনিটি মডিউল চালু করা (একবার)
 
-আগের `001_init.sql` চালানো থাকলে এখন Supabase Dashboard → SQL Editor খুলে `supabase/SETUP_AFTER_001.sql` ফাইলের সম্পূর্ণ SQL একবারে চালান। এই একক ফাইলে 002–010-এর সব অতিরিক্ত schema, RLS policy, private image storage, multi-village, discussion, notification ও reporting setup ধারাবাহিকভাবে রয়েছে। আলাদা migration ফাইলগুলো version history ও ভবিষ্যৎ পরিবর্তনের জন্য রাখা হয়েছে।
+আগের `001_init.sql` চালানো থাকলে এখন Supabase Dashboard → SQL Editor খুলে `supabase/SETUP_AFTER_001.sql` ফাইলের সম্পূর্ণ SQL একবারে চালান। এই একক ফাইলে 002–011-এর সব অতিরিক্ত schema, RLS policy, private image storage, multi-village, discussion, notification ও reporting setup ধারাবাহিকভাবে রয়েছে। আলাদা migration ফাইলগুলো version history ও ভবিষ্যৎ পরিবর্তনের জন্য রাখা হয়েছে।
 
 SQL চালানোর আগে Supabase project-এর backup/export রাখা ভালো। স্ক্রিপ্টটি সফল হলে অতিরিক্ত SQL চালানোর প্রয়োজন নেই। কোনো error হলে একই স্ক্রিপ্ট বারবার না চালিয়ে error message যাচাই করুন।
 
