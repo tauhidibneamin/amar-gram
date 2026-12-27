@@ -255,3 +255,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .profile-settings label{display:grid;gap:6px;color:#526b57;font-size:14px;font-weight:600}
 .profile-settings input,.profile-settings select{width:100%;padding:11px 12px;border:1px solid #dce5d8;border-radius:10px;background:#fff}
 .profile-settings button{justify-self:start}
+
+/* Community safety reporting */
+.report-section{margin-top:18px;padding-top:14px;border-top:1px solid #edf0e9}
+.report-toggle{padding:8px 12px;border:1px solid #e6d7d1;border-radius:999px;background:#fff8f5;color:#995345;font-size:13px}
+.report-form{display:grid;gap:10px;max-width:560px;margin-top:12px;padding:15px;border:1px solid #eee1dc;border-radius:13px;background:#fffaf8}
+.report-form label{display:grid;gap:6px;color:#74564f;font-size:13px;font-weight:600}
+.report-form select,.report-form textarea{padding:10px;border:1px solid #eadbd5;border-radius:9px;background:#fff}
+.report-form button{justify-self:start;background:#965345}
+.report-hint{color:#7b8279;font-size:13px}.report-hint a{color:#39734a}
+.report-moderation,.report-card{display:grid;gap:12px}.report-card p{margin:0;white-space:pre-wrap}.report-card small{color:#778378}
