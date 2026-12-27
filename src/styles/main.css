@@ -169,3 +169,27 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 @media(max-width:760px){.calculator-layout{grid-template-columns:1fr}.calculator-result{position:static}}
 @media(max-width:460px){.calculator-cost-grid{grid-template-columns:1fr}}
 \n/* Account contributions and moderation */\n.admin-status-tabs,.review-actions{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}.admin-status-tabs button,.secondary-button{background:#eef3e9;color:#315b40}.admin-status-tabs button.selected{background:#174d36;color:#fff}.danger-button{background:#a34337}.danger-button:hover{background:#87372e}.my-items-list{display:grid;gap:13px}.my-item-card h3{margin:12px 0 5px;color:#234d37}.my-item-card p{white-space:pre-wrap}.my-item-top{display:flex;justify-content:space-between;align-items:center;gap:12px}.status-pill{padding:5px 11px;border-radius:999px;font-size:12px;font-weight:700}.status-pending{background:#fff1d7;color:#825514}.status-approved{background:#e3f1df;color:#286443}.status-rejected{background:#f8e5e1;color:#984438}.empty-state{text-align:center;padding:34px}.empty-state>span{font-size:36px}.empty-state h2{margin:8px 0;color:#214d35}.empty-state p{color:#718073}.my-item-card form{margin-top:15px}\n\n.admin-status-tabs{margin:0 0 18px}.admin-status-tabs button{border:1px solid #e0e9da}.admin-status-tabs button.selected{border-color:#174d36}\n
+
+/* Admin overview */
+.admin-dashboard{margin:22px 0 34px;padding:24px;background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:0 12px 36px #1b4b300b}
+.admin-dashboard-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}
+.admin-dashboard-heading h2{margin:0;color:#1d4a34;font-size:23px}
+.admin-dashboard-heading p{margin:3px 0 0;color:#718075;font-size:14px}
+.admin-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.admin-stat-card{padding:18px;border-radius:16px;background:#f5f8f1;border:1px solid #e9eee3}
+.admin-stat-card span{display:block;color:#6c7b6e;font-size:13px}
+.admin-stat-card strong{display:block;margin-top:5px;color:#214d36;font-size:32px;line-height:1.2;font-weight:800}
+.admin-stat-pending{background:#fff8e9;border-color:#f1e6c9}.admin-stat-approved{background:#eef7ed;border-color:#dfedda}.admin-stat-rejected{background:#fbf0ee;border-color:#f0dfdb}
+.admin-overview-note{display:flex;align-items:center;gap:12px;margin-top:17px;padding:12px 15px;background:#f7f8f2;border-radius:13px;color:#637367}
+.admin-overview-note p{margin:0;font-size:14px}.admin-overview-note strong{color:#24553b}
+.admin-shortcuts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.admin-shortcuts a{display:inline-flex;gap:14px;align-items:center;padding:9px 14px;border:1px solid #e1e9dc;border-radius:999px;text-decoration:none;color:#376746;font-size:13px;font-weight:700}
+.admin-shortcuts a:hover{background:#edf4e8;border-color:#cbdcc3}
+.secondary-button{background:#edf3e8;color:#315c3d;border:1px solid #dce8d5}
+.secondary-button:hover{background:#e1edd9;color:#214b32}
+.admin-status-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
+.admin-status-tabs button{background:#edf2e9;color:#526b56}
+.admin-status-tabs button.selected{background:#1b6342;color:white}
+.review-actions{display:flex;flex-wrap:wrap;gap:9px}
+.danger-button{background:#a8473d}.danger-button:hover{background:#8e382f}
+@media(max-width:640px){.admin-dashboard{padding:17px;border-radius:17px}.admin-dashboard-heading{align-items:flex-start;flex-direction:column}.admin-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.admin-stat-card{padding:14px}.admin-stat-card strong{font-size:27px}.admin-shortcuts{display:grid}.admin-shortcuts a{justify-content:space-between}}
