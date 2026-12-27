@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { db, Item } from "../lib/supabase";
 
-export default function List({ category, admin }: { category?: string; admin?: boolean }) {\n  const [adminStatus, setAdminStatus] = useState<"pending" | "approved" | "rejected">("pending");
+export default function List({ category, admin }: { category?: string; admin?: boolean }) {
+  const [adminStatus, setAdminStatus] = useState<"pending" | "approved" | "rejected">("pending");
   const [items, setItems] = useState<Item[]>([]);
   const [q, setQ] = useState("");
   const [error, setError] = useState("");
