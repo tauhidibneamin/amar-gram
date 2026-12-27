@@ -36,7 +36,7 @@ export default function MyItems({ session }: { session: Session | null }) {
 
   async function remove(id: string) {
     if (!window.confirm("এই তথ্যটি স্থায়ীভাবে মুছে ফেলবেন?")) return;
-    const { error } = await db!.from("submissions").delete().eq("id", id).eq("user_id", session!.user.id);
+    const existing = items.find(item => item.id === id);\n    if (existing?.image_path) await db!.storage.from("submission-media").remove([existing.image_path]);\n    const { error } = await db!.from("submissions").delete().eq("id", id).eq("user_id", session!.user.id);
     if (error) setMessage("তথ্য মুছে ফেলা যায়নি।");
     else { setMessage("তথ্য মুছে ফেলা হয়েছে।"); await load(); }
   }
