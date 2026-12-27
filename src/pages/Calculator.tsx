@@ -14,14 +14,20 @@ export default function Calculator() {
   });
 
   const result = useMemo(() => {
-    const totalCost = Object.values(costs).reduce((sum, value) => sum + (Number(value) || 0), 0);
-    const revenue = (Number(yieldKg) || 0) * (Number(price) || 0);
+    const totalCost = Object.values(costs).reduce((sum, value) => sum + Math.max(0, Number(value) || 0), 0);
+    const safeArea = Math.max(0, Number(area) || 0);
+    const safeYield = Math.max(0, Number(yieldKg) || 0);
+    const safePrice = Math.max(0, Number(price) || 0);
+    const revenue = safeYield * safePrice;
     return {
       totalCost,
       revenue,
       profit: revenue - totalCost,
-      perDecimal: Number(area) > 0 ? totalCost / Number(area) : 0,
-      perAcre: Number(area) > 0 ? (revenue - totalCost) * 100 / Number(area) : 0
+      perDecimal: safeArea > 0 ? totalCost / safeArea : 0,
+      perAcreCost: safeArea > 0 ? totalCost * 100 / safeArea : 0,
+      perAcreRevenue: safeArea > 0 ? revenue * 100 / safeArea : 0,
+      perAcre: safeArea > 0 ? (revenue - totalCost) * 100 / safeArea : 0,
+      breakEven: safeYield > 0 ? totalCost / safeYield : 0
     };
   }, [area, yieldKg, price, costs]);
 
@@ -64,7 +70,10 @@ export default function Calculator() {
         <strong>৳ {money(Math.abs(result.profit))}</strong>
       </div>
       <p className="calculator-note">প্রতি শতাংশে খরচ: ৳ {money(result.perDecimal)}</p>
+      <p className="calculator-note">প্রতি একরে আনুমানিক খরচ: ৳ {money(result.perAcreCost)}</p>
+      <p className="calculator-note">প্রতি একরে আনুমানিক বিক্রয় আয়: ৳ {money(result.perAcreRevenue)}</p>
       <p className="calculator-note">প্রতি একরে সম্ভাব্য লাভ/ক্ষতি: ৳ {money(result.perAcre)}</p>
+      <p className="calculator-note">খরচ তুলতে ন্যূনতম বিক্রয়মূল্য: ৳ {money(result.breakEven)} / কেজি</p>
       <button type="button" className="calculator-reset" onClick={() => {
         setArea("33"); setYieldKg("1200"); setPrice("35");
         setCosts({seed:"800",fertilizer:"2500",pesticide:"700",labour:"3000",irrigation:"800",other:"500"});
