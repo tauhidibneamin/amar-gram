@@ -85,7 +85,7 @@ export default function VillageMap({ villageId }: { villageId?: string }) {
       alive = false;
       if (map.current) { map.current.remove(); map.current = null; markers.current = null; }
     };
-  }, []);
+  }, [places.length > 0]);
 
   useEffect(() => {
     if (!map.current || !markers.current || !window.L) return;
