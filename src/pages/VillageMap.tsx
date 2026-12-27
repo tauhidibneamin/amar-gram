@@ -35,9 +35,11 @@ export default function VillageMap({ villageId }: { villageId?: string }) {
   const [village, setVillage] = useState("");
   const [loading, setLoading] = useState(true);
   const [mapReady, setMapReady] = useState(false);
+  const [satellite, setSatellite] = useState(false);
   const host = useRef<HTMLDivElement>(null);
   const map = useRef<any>(null);
   const markers = useRef<any>(null);
+  const baseLayer = useRef<any>(null);
 
   useEffect(() => {
     let live = true;
@@ -75,7 +77,7 @@ export default function VillageMap({ villageId }: { villageId?: string }) {
       if (!alive || !host.current || map.current || !window.L) return;
       const L = window.L;
       const instance = L.map(host.current, { scrollWheelZoom: false, preferCanvas: true }).setView([23.685, 90.3563], 7);
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      baseLayer.current = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
       }).addTo(instance);
@@ -86,10 +88,26 @@ export default function VillageMap({ villageId }: { villageId?: string }) {
     }).catch(() => { if (alive) setMessage("মানচিত্র লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন; নিচের স্থানতালিকা ব্যবহার করতে পারবেন।"); });
     return () => {
       alive = false;
-      if (map.current) { map.current.remove(); map.current = null; markers.current = null; }
+      if (map.current) { map.current.remove(); map.current = null; markers.current = null; baseLayer.current = null; }
       setMapReady(false);
     };
   }, [places.length > 0]);
+
+  useEffect(() => {
+    if (!mapReady || !map.current || !window.L) return;
+    const L = window.L;
+    if (baseLayer.current) map.current.removeLayer(baseLayer.current);
+    baseLayer.current = satellite
+      ? L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+          maxZoom: 19,
+          attribution: "Tiles &copy; Esri — Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community"
+        })
+      : L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 19,
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        });
+    baseLayer.current.addTo(map.current);
+  }, [satellite, mapReady]);
 
   useEffect(() => {
     if (!mapReady || !map.current || !markers.current || !window.L) return;
