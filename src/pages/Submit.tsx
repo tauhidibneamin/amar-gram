@@ -17,7 +17,23 @@ export default function Submit({ session }: { session: Session | null }) {
  const [msg,setMsg]=useState(""),[category,setCategory]=useState(categories[0][0]),[busy,setBusy]=useState(false),[villages,setVillages]=useState<Village[]>([]),[villageId,setVillageId]=useState(""),[file,setFile]=useState<File|null>(null);
  const latitudeRef=useRef<HTMLInputElement>(null),longitudeRef=useRef<HTMLInputElement>(null);
  function locate(){if(!navigator.geolocation){setMsg("এই ব্রাউজারে অবস্থান সেবা নেই।");return;}setMsg("আপনার অবস্থান নেওয়া হচ্ছে…");navigator.geolocation.getCurrentPosition(position=>{if(latitudeRef.current)latitudeRef.current.value=String(position.coords.latitude);if(longitudeRef.current)longitudeRef.current.value=String(position.coords.longitude);setMsg("অবস্থান যুক্ত হয়েছে। প্রকাশের আগে তথ্য যাচাই করা হবে।");},()=>setMsg("অবস্থান পাওয়া যায়নি। ব্রাউজারে Location permission দিন অথবা স্থানাঙ্ক হাতে লিখুন।"),{enableHighAccuracy:true,timeout:12000,maximumAge:60000});}
- const guidance:Record<string,string>={agriculture:"ফসলের নাম, জমির পরিমাণ, চাষের সময়, খরচ বা ফলনের অভিজ্ঞতা লিখুন।",seeds:"বীজের নাম/জাত, পরিমাণ, সংগ্রহের স্থান, মৌসুম ও বিনিময় বা বিক্রির তথ্য দিন।",plants:"গাছের স্থানীয় নাম, কোথায় দেখা যায়, ফুল-ফল বা পরিবেশগত গুরুত্ব লিখুন।",waste:"বর্জ্যের ধরন, সমস্যার স্থান, পরিমাণ এবং নিরাপদ ব্যবস্থাপনার উপায় লিখুন।",market:"পণ্য, একক, দাম, বাজার/এলাকা এবং দাম জানানোর তারিখ উল্লেখ করুন।",services:"সেবা বা যন্ত্রের নাম, এলাকা, ভাড়া/খরচ, সময় ও যোগাযোগের উপায় লিখুন।",questions:"প্রশ্নটি স্পষ্ট করে লিখুন; সম্ভব হলে বিষয়, শ্রেণি বা প্রয়োজনীয় প্রেক্ষাপট দিন।"};
+ const guidance:Record<string,string>={
+  agriculture:"ফসলের নাম, জমির পরিমাণ, চাষের সময়, খরচ বা ফলনের অভিজ্ঞতা লিখুন।",
+  seeds:"বীজের নাম/জাত, পরিমাণ, সংগ্রহের স্থান, মৌসুম ও বিনিময় বা বিক্রির তথ্য দিন।",
+  plants:"গাছের স্থানীয় নাম, কোথায় দেখা যায়, ফুল-ফল বা পরিবেশগত গুরুত্ব লিখুন।",
+  waste:"বর্জ্যের ধরন, সমস্যার স্থান, পরিমাণ এবং নিরাপদ ব্যবস্থাপনার উপায় লিখুন।",
+  market:"পণ্য, একক, দাম, বাজার/এলাকা এবং দাম জানানোর তারিখ উল্লেখ করুন।",
+  services:"সেবা বা যন্ত্রের নাম, এলাকা, ভাড়া/খরচ, সময় ও যোগাযোগের উপায় লিখুন।",
+  questions:"প্রশ্নটি স্পষ্ট করে লিখুন; সম্ভব হলে বিষয়, শ্রেণি বা প্রয়োজনীয় প্রেক্ষাপট দিন।",
+  fisheries:"মাছের প্রজাতি, পুকুর/জলাশয়ের ধরন, চাষের সময়, খাবার, রোগ বা উৎপাদনের অভিজ্ঞতা লিখুন।",
+  livestock:"পশু বা পাখির প্রজাতি, পালনপদ্ধতি, খাবার, সাধারণ সমস্যা ও অভিজ্ঞতা লিখুন; চিকিৎসার ক্ষেত্রে বিশেষজ্ঞের পরামর্শ উল্লেখ করুন।",
+  education:"শিক্ষাপ্রতিষ্ঠান, শ্রেণি, বৃত্তি, প্রশিক্ষণ বা শেখার সুযোগের যোগ্যতা ও যোগাযোগের তথ্য দিন।",
+  jobs:"কাজের ধরন, কর্মস্থল, যোগ্যতা, পারিশ্রমিক, আবেদনের সময়সীমা ও যাচাইযোগ্য যোগাযোগ দিন।",
+  infrastructure:"সমস্যা বা স্থাপনার সুনির্দিষ্ট এলাকা, বর্তমান অবস্থা, প্রয়োজনীয় মেরামত ও প্রাসঙ্গিক তথ্য লিখুন।",
+  culture:"স্থানীয় ইতিহাস, উৎসব, লোকজ জ্ঞান বা ঐতিহ্যের বিবরণ, সময়, স্থান এবং তথ্যের উৎস উল্লেখ করুন।",
+  disaster:"দুর্যোগের ধরন, নিরাপদ আশ্রয়, প্রস্তুতি, সহায়তার স্থান ও যাচাইকৃত জরুরি যোগাযোগ দিন।",
+  "public-services":"সেবার নাম, দায়িত্বপ্রাপ্ত দপ্তর, ঠিকানা, সময়সূচি, প্রয়োজনীয় কাগজপত্র ও যাচাইকৃত যোগাযোগ দিন।"
+ };
  useEffect(()=>{let live=true;const client=db;async function load(){if(!client)return;const {data}=await client.from("villages").select("id,name,district,upazila").order("name");if(live)setVillages((data??[]) as Village[]);}void load();return()=>{live=false}},[]);
  if(!session)return <div className="card submit-auth-prompt"><span className="category-icon">🔐</span><h2>তথ্য যোগ করতে অ্যাকাউন্ট প্রয়োজন</h2><p>আপনার অবদান নিরাপদে সংরক্ষণ ও পরে সম্পাদনা করতে আগে লগইন করুন অথবা নতুন অ্যাকাউন্ট তৈরি করুন।</p><div className="submit-auth-actions"><a className="primary-btn" href="#register">নতুন অ্যাকাউন্ট তৈরি করুন ↗</a><a className="text-btn" href="#account">আগে থেকেই অ্যাকাউন্ট আছে? লগইন</a></div></div>;
  const userId=session.user.id;
