@@ -21,11 +21,21 @@ const descriptions: Record<string, string> = {
   waste: "বর্জ্য ব্যবস্থাপনা ও পরিচ্ছন্ন পরিবেশের উদ্যোগ",
   market: "স্থানীয় বাজারদর, পণ্য ও পুনর্ব্যবহারের তথ্য",
   services: "কৃষিযন্ত্র ভাড়া, কারিগর ও প্রয়োজনীয় স্থানীয় সেবা",
-  questions: "শেখা, জানাশোনা ও একে অন্যের প্রশ্নের উত্তর"
+  questions: "শেখা, জানাশোনা ও একে অন্যের প্রশ্নের উত্তর",
+  fisheries: "মাছ চাষ, পুকুর ব্যবস্থাপনা ও জলজ সম্পদের তথ্য",
+  livestock: "গবাদিপশু, হাঁস-মুরগি ও প্রাণিস্বাস্থ্য বিষয়ে অভিজ্ঞতা",
+  education: "পড়াশোনা, বৃত্তি, প্রশিক্ষণ ও দক্ষতা উন্নয়ন",
+  jobs: "স্থানীয় কাজ, চাকরি, প্রশিক্ষণ ও উদ্যোক্তা হওয়ার সুযোগ",
+  infrastructure: "রাস্তা, সেতু, পানি, বিদ্যুৎ ও জনপরিকাঠামোর তথ্য",
+  culture: "স্থানীয় ইতিহাস, উৎসব, লোকজ জ্ঞান ও ঐতিহ্য",
+  disaster: "বন্যা, ঘূর্ণিঝড় ও দুর্যোগের প্রস্তুতি ও সহায়তার তথ্য",
+  "public-services": "স্থানীয় সরকারি সেবা, স্বাস্থ্যকেন্দ্র ও জরুরি যোগাযোগ"
 };
 const icons: Record<string, string> = {
   agriculture: "🌾", seeds: "🌱", plants: "🌳", waste: "♻️",
-  market: "🧺", services: "🛠️", questions: "📚"
+  market: "🧺", services: "🛠️", questions: "📚", fisheries: "🐟",
+  livestock: "🐄", education: "🎓", jobs: "💼", infrastructure: "🏗️",
+  culture: "🎭", disaster: "🌀", "public-services": "🏥"
 };
 
 export default function App() {
@@ -102,7 +112,14 @@ export default function App() {
       <a className="brand" href="#" aria-label="আমার গ্রাম হোম">
         <span className="brand-mark">🌿</span><span>আমার গ্রাম<small>গ্রামের তথ্য, মানুষের সহযোগিতা</small></span>
       </a>
-      <div className="header-links"><select className="village-switcher" aria-label="গ্রাম নির্বাচন" value={selectedVillage} onChange={e=>setSelectedVillage(e.target.value)}><option value="">সব গ্রামের তথ্য</option>{villages.map(v=><option key={v.id} value={v.id}>{v.name}{v.district?" · "+v.district:""}</option>)}</select><a href="#agriculture">কৃষি</a><a href="#plants">প্রকৃতি</a><a href="#questions">শিক্ষা</a><a href="#calculator">কৃষি হিসাব</a><a href="#map">মানচিত্র</a><a href="#notifications">নোটিশ{unread>0?" ("+unread+")":""}</a><a href="#my-items">আমার তথ্য</a>{admin && <a href="#villages">গ্রাম পরিচালনা</a>}{canModerate && <><a href="#admin">তথ্য যাচাই</a><a href="#discussions">মন্তব্য যাচাই</a><a href="#reports">রিপোর্ট</a></>}{admin && <a href="#admin">অ্যাডমিন</a>}<a className="header-cta" href="#submit">তথ্য যোগ করুন <span>↗</span></a></div>
+      <nav className="header-links" aria-label="প্রধান নেভিগেশন">
+        <a className="nav-map-link" href="#map">📍 মানচিত্র</a>
+        <a href="#categories">বিভাগসমূহ</a>
+        <a href="#calculator">কৃষি হিসাব</a>
+        <a href="#account">লগইন</a>
+        <a className="nav-register-link" href="#register">নিবন্ধন</a>
+        <a className="header-cta" href="#submit">তথ্য যোগ করুন <span>↗</span></a>
+      </nav>
     </header>
 
     <main id="main-content">
@@ -124,13 +141,13 @@ export default function App() {
         </div>
       </section>
       {!db && <div className="notice"><span>ℹ️</span><div><b>ডেটাবেস এখনো যুক্ত হয়নি</b><small>README-এর নির্দেশনা অনুযায়ী .env ফাইলে Supabase-এর Project URL ও anon key যোগ করতে হবে।</small></div></div>}
-      <section className="section-block">
-        <div className="section-heading"><div><span className="eyebrow">একসঙ্গে গড়ে তুলি</span><h2>গ্রামের প্রয়োজনীয় সবকিছু</h2><p>যে তথ্য কাজে লাগে, যে সহযোগিতা পথ দেখায়—খুঁজে নিন আপনার প্রয়োজনের বিভাগ।</p></div><span className="section-count">০১ — ০৭</span></div>
+      <section className="section-block" id="categories">
+        <div className="section-heading"><div><span className="eyebrow">একসঙ্গে গড়ে তুলি</span><h2>গ্রামের প্রয়োজনীয় সবকিছু</h2><p>যে তথ্য কাজে লাগে, যে সহযোগিতা পথ দেখায়—খুঁজে নিন আপনার প্রয়োজনের বিভাগ।</p></div><span className="section-count">০১ — ১৫</span></div>
         <div className="category-grid">{categories.map(([k, n], index) => <a className="category-card" key={k} href={"#" + k} style={{animationDelay:`${index*65}ms`}}><span className="category-icon">{icons[k]}</span><span className="category-title">{n.replace(/^\S+\s/, "")}</span><span className="category-desc">{descriptions[k]}</span><span className="card-arrow">↗</span></a>)}</div>
       </section>
       <section className="community-band"><div><span className="eyebrow">আপনার অংশগ্রহণই সবচেয়ে গুরুত্বপূর্ণ</span><h2>আপনার জানা তথ্য<br/>হতে পারে সবার উপকারে।</h2><p>কৃষির অভিজ্ঞতা, বীজের খোঁজ কিংবা স্থানীয় কোনো সেবা—ছোট তথ্যও বড় কাজে আসে।</p><a className="light-btn" href="#submit">তথ্য শেয়ার করুন <span>↗</span></a></div><div className="community-visual"><div className="circle circle-a">🌾</div><div className="circle circle-b">🤝</div><div className="circle circle-c">🌿</div><div className="community-sun"></div></div></section>
       <section className="recent-section"><div className="section-heading"><div><span className="eyebrow">কমিউনিটির নতুন সংযোজন</span><h2>সাম্প্রতিক তথ্য</h2><p>অনুমোদিত তথ্যগুলো এখানে দেখা যাবে।</p></div><a className="text-btn" href="#submit">নতুন তথ্য যোগ করুন ↗</a></div><List key={"home-"+selectedVillage} villageId={selectedVillage || undefined} /></section>
-    </> : route === "account" ? <section className="inner-page"><a className="back-link" href="#">← হোমে ফিরুন</a><span className="eyebrow">কমিউনিটির সঙ্গে যুক্ত হোন</span><h1>আপনার অ্যাকাউন্ট</h1><p className="page-intro">লগইন করে গ্রামের তথ্য যোগ করুন ও নিজের অবদান পরিচালনা করুন।</p><Account session={session} /></section>
+    </> : (route === "account" || route === "register") ? <section className="inner-page"><a className="back-link" href="#">← হোমে ফিরুন</a><span className="eyebrow">কমিউনিটির সঙ্গে যুক্ত হোন</span><h1>আপনার অ্যাকাউন্ট</h1><p className="page-intro">লগইন করে গ্রামের তথ্য যোগ করুন ও নিজের অবদান পরিচালনা করুন।</p><Account session={session} initialMode={route === "register" ? "signup" : "login"} /></section>
       : route === "my-items" ? <section className="inner-page"><a className="back-link" href="#">← হোমে ফিরুন</a><span className="eyebrow">আপনার অবদান</span><h1>আমার জমা দেওয়া তথ্য</h1><p className="page-intro">আপনার জমা দেওয়া তথ্যের অবস্থা দেখুন। অপেক্ষমাণ তথ্য সম্পাদনা বা মুছে ফেলতে পারবেন।</p><MyItems session={session} /></section>
       : route === "map" ? <section className="inner-page"><a className="back-link" href="#">← হোমে ফিরুন</a><span className="eyebrow">স্থানভিত্তিক তথ্য</span><h1>গ্রামের মানচিত্র</h1><VillageMap villageId={selectedVillage || undefined} /></section>
       : route === "notifications" ? <section className="inner-page"><a className="back-link" href="#">← হোমে ফিরুন</a><span className="eyebrow">আপনার আপডেট</span><h1>নোটিফিকেশন</h1><Notifications session={session} /></section>
