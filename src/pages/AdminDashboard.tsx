@@ -24,7 +24,7 @@ export default function AdminDashboard() {
       const approved = results[1].count ?? 0;
       const rejected = results[2].count ?? 0;
       setCounts({ total: pending + approved + rejected, pending, approved, rejected });
-      const { data } = await db.from("submissions").select("village").limit(1000);
+      const { data } = await client.from("submissions").select("village").limit(1000);
       setVillages(new Set((data ?? []).map(row => String(row.village).trim().toLocaleLowerCase()).filter(Boolean)).size);
       setMessage("");
     }
