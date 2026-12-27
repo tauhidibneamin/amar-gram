@@ -29,7 +29,7 @@ export default function List({ category, admin }: { category?: string; admin?: b
     {error && <p role="alert">{error}</p>}
     {loading && <p className="empty-state" role="status">তথ্য লোড হচ্ছে…</p>}
     {!loading && !error && shown.map(i => <article className="card" key={i.id}>
-      <h3>{i.title}</h3><p>{i.body}</p>
+      <h3><a className="item-title-link" href={"#item/"+i.id}>{i.title}</a></h3><p>{i.body}</p>
       <small>{i.village} • {new Date(i.created_at).toLocaleDateString("bn-BD")}</small>
       {i.contact && i.contact_public_consent && <p><a href={"tel:" + i.contact}>📞 {i.contact}</a></p>}
       {admin && <p className="review-actions">{i.status === "pending" ? <><button onClick={() => review(i.id, "approved")}>অনুমোদন</button> <button className="danger-button" onClick={() => review(i.id, "rejected")}>বাতিল</button></> : <button onClick={() => review(i.id, "pending")}>আবার অপেক্ষমাণ করুন</button>}</p>}
