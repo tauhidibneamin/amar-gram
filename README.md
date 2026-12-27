@@ -45,6 +45,36 @@
 - গ্রাম-নিরপেক্ষ ব্র্যান্ডিং; জমা দেওয়ার সময় নিজ গ্রামের নাম দেওয়া যায়
 - ভবিষ্যৎ কোড আপডেটের জন্য Git-based `update.bat`
 
-## নতুন কমিউনিটি মডিউল চালু করা (একবার)\n\nআগের 001 migration চালানো থাকলে Supabase Dashboard → SQL Editor-এ নিচের migration ফাইলগুলো **ক্রম অনুযায়ী একবার করে** চালান:\n\n1. `002_community_modules.sql` — বহু-গ্রাম কাঠামো, সদস্য ও দায়িত্ব, মানচিত্রের স্থানাঙ্ক, ব্যক্তিগত Storage bucket এবং নোটিফিকেশন।\n2. `003_media_visibility.sql` — অনুমোদিত ছবির নিরাপদ signed URL পড়ার নীতি।\n3. `004_village_moderation_read.sql` — গ্রামের মডারেটরদের নিজ গ্রামের অপেক্ষমাণ তথ্য দেখার অনুমতি।\n4. `005_community_discussions.sql` — প্রশ্ন/তথ্যের নিচে মন্তব্য ও উত্তর।\n5. `006_public_discussion_read.sql` — প্রকাশিত মন্তব্য সবার পড়ার অনুমতি।\n6. `007_privacy_and_realtime.sql` — ছবি ও অবস্থান প্রকাশের স্পষ্ট সম্মতি এবং নোটিফিকেশনের realtime publication।\n\nMigration চালানোর আগে Supabase project-এর backup/export রাখা ভালো। প্রতিটি SQL সফল হলে পরেরটি চালান। কোনো migration-এ error হলে একই migration বারবার না চালিয়ে error message যাচাই করুন।\n\n**গ্রাম প্রশাসন:** প্রথমে Global Admin হিসেবে `গ্রাম পরিচালনা` থেকে গ্রাম যোগ করুন। এরপর সদস্যের Supabase Auth UUID দিয়ে সেই গ্রামের Moderator/Admin নিয়োগ করুন।\n\n**ছবি ও মানচিত্র:** ছবি সর্বোচ্চ ৫ MB JPG/PNG/WebP; private Storage bucket-এ থাকে এবং অনুমোদনের পর signed URL দিয়ে দেখানো হয়। অবস্থান বা ছবি প্রকাশের আগে আলাদা সম্মতি দিতে হয়। অবস্থান যোগ করতে ব্রাউজারের Location permission লাগতে পারে।\n\n## এই আপডেটে যোগ হওয়া সুবিধা\n\n- নিজের জমা দেওয়া তথ্য ও অনুমোদনের অবস্থা দেখা\n- অপেক্ষমাণ তথ্য সম্পাদনা এবং নিজের তথ্য মুছে ফেলা\n- প্রশাসকের জন্য অপেক্ষমাণ/অনুমোদিত/বাতিল তথ্য আলাদা করে দেখা\n- কৃষি খরচ, বিক্রয় আয় ও সম্ভাব্য লাভ-ক্ষতির ক্যালকুলেটর\n- ইনস্টলযোগ্য PWA shell এবং মৌলিক offline app-shell cache\n- বহু-গ্রামের তালিকা, গ্রামভিত্তিক তথ্য ফিল্টার এবং Moderator/Admin নিয়োগ\n- সম্মতিসহ স্থানাঙ্ক, OpenStreetMap-ভিত্তিক কমিউনিটি মানচিত্র\n- ব্যক্তিগত Storage bucket-এ নিরাপদ ছবি আপলোড\n- তথ্য অনুমোদন/বাতিলে in-app notification\n- তথ্যের বিস্তারিত পাতায় moderated discussion / Q&A\n\n## গুরুত্বপূর্ণ সীমা
+## নতুন কমিউনিটি মডিউল চালু করা (একবার)
+
+আগের 001 migration চালানো থাকলে Supabase Dashboard → SQL Editor-এ নিচের migration ফাইলগুলো **ক্রম অনুযায়ী একবার করে** চালান:
+
+1. `002_community_modules.sql` — বহু-গ্রাম কাঠামো, সদস্য ও দায়িত্ব, মানচিত্রের স্থানাঙ্ক, ব্যক্তিগত Storage bucket এবং নোটিফিকেশন।
+2. `003_media_visibility.sql` — অনুমোদিত ছবির নিরাপদ signed URL পড়ার নীতি।
+3. `004_village_moderation_read.sql` — গ্রামের মডারেটরদের নিজ গ্রামের অপেক্ষমাণ তথ্য দেখার অনুমতি।
+4. `005_community_discussions.sql` — প্রশ্ন/তথ্যের নিচে মন্তব্য ও উত্তর।
+5. `006_public_discussion_read.sql` — প্রকাশিত মন্তব্য সবার পড়ার অনুমতি।
+6. `007_privacy_and_realtime.sql` — ছবি ও অবস্থান প্রকাশের স্পষ্ট সম্মতি এবং নোটিফিকেশনের realtime publication।
+
+Migration চালানোর আগে Supabase project-এর backup/export রাখা ভালো। প্রতিটি SQL সফল হলে পরেরটি চালান। কোনো migration-এ error হলে একই migration বারবার না চালিয়ে error message যাচাই করুন।
+
+**গ্রাম প্রশাসন:** প্রথমে Global Admin হিসেবে `গ্রাম পরিচালনা` থেকে গ্রাম যোগ করুন। এরপর সদস্যের Supabase Auth UUID দিয়ে সেই গ্রামের Moderator/Admin নিয়োগ করুন।
+
+**ছবি ও মানচিত্র:** ছবি সর্বোচ্চ ৫ MB JPG/PNG/WebP; private Storage bucket-এ থাকে এবং অনুমোদনের পর signed URL দিয়ে দেখানো হয়। অবস্থান বা ছবি প্রকাশের আগে আলাদা সম্মতি দিতে হয়। অবস্থান যোগ করতে ব্রাউজারের Location permission লাগতে পারে।
+
+## এই আপডেটে যোগ হওয়া সুবিধা
+
+- নিজের জমা দেওয়া তথ্য ও অনুমোদনের অবস্থা দেখা
+- অপেক্ষমাণ তথ্য সম্পাদনা এবং নিজের তথ্য মুছে ফেলা
+- প্রশাসকের জন্য অপেক্ষমাণ/অনুমোদিত/বাতিল তথ্য আলাদা করে দেখা
+- কৃষি খরচ, বিক্রয় আয় ও সম্ভাব্য লাভ-ক্ষতির ক্যালকুলেটর
+- ইনস্টলযোগ্য PWA shell এবং মৌলিক offline app-shell cache
+- বহু-গ্রামের তালিকা, গ্রামভিত্তিক তথ্য ফিল্টার এবং Moderator/Admin নিয়োগ
+- সম্মতিসহ স্থানাঙ্ক, OpenStreetMap-ভিত্তিক কমিউনিটি মানচিত্র
+- ব্যক্তিগত Storage bucket-এ নিরাপদ ছবি আপলোড
+- তথ্য অনুমোদন/বাতিলে in-app notification
+- তথ্যের বিস্তারিত পাতায় moderated discussion / Q&A
+
+## গুরুত্বপূর্ণ সীমা
 
 এটি উন্নত করা প্রথম কার্যকর সংস্করণ, এখনো পূর্ণাঙ্গ production deployment নয়। বাস্তব login/data কাজ করতে Supabase project যুক্ত ও security policy পরীক্ষা করতে হবে। GitHub repository তৈরি ও প্রথমবার সংযোগ না করা পর্যন্ত স্বয়ংক্রিয় update কাজ করবে না। ব্রাউজার Push Notification (VAPID/সার্ভার সেটআপ প্রয়োজন), live multi-marker GIS, ছবি resize/EXIF stripping, advanced analytics এবং production hosting এখনও আলাদা কাজ। Supabase SQL migration 002–007 চালানো ছাড়া নতুন ডেটাবেস মডিউলগুলো কাজ করবে না।
