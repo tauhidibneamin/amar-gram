@@ -10,7 +10,8 @@ import AdminDashboard from "../pages/AdminDashboard";
 import ItemDetail from "../pages/ItemDetail";
 import VillageMap from "../pages/VillageMap";
 import Notifications from "../pages/Notifications";
-import VillageAdmin from "../pages/VillageAdmin";\nimport DiscussionModeration from "../pages/DiscussionModeration";
+import VillageAdmin from "../pages/VillageAdmin";
+import DiscussionModeration from "../pages/DiscussionModeration";
 
 const descriptions: Record<string, string> = {
   agriculture: "চাষাবাদের অভিজ্ঞতা, পরামর্শ ও মাঠের বাস্তব তথ্য",
@@ -129,7 +130,8 @@ export default function App() {
       : route === "my-items" ? <section className="inner-page"><a className="back-link" href="#">← হোমে ফিরুন</a><span className="eyebrow">আপনার অবদান</span><h1>আমার জমা দেওয়া তথ্য</h1><p className="page-intro">আপনার জমা দেওয়া তথ্যের অবস্থা দেখুন। অপেক্ষমাণ তথ্য সম্পাদনা বা মুছে ফেলতে পারবেন।</p><MyItems session={session} /></section>
       : route === "map" ? <section className="inner-page"><a className="back-link" href="#">← হোমে ফিরুন</a><span className="eyebrow">স্থানভিত্তিক তথ্য</span><h1>গ্রামের মানচিত্র</h1><VillageMap villageId={selectedVillage || undefined} /></section>
       : route === "notifications" ? <section className="inner-page"><a className="back-link" href="#">← হোমে ফিরুন</a><span className="eyebrow">আপনার আপডেট</span><h1>নোটিফিকেশন</h1><Notifications session={session} /></section>
-      : route === "discussions" && canModerate ? <section className="inner-page"><a className="back-link" href="#admin">← যাচাইয়ে ফিরুন</a><span className="eyebrow">কমিউনিটি আলোচনা</span><h1>মন্তব্য যাচাই</h1><DiscussionModeration /></section>\n      : route === "villages" && admin ? <section className="inner-page"><a className="back-link" href="#admin">← অ্যাডমিনে ফিরুন</a><span className="eyebrow">কমিউনিটি সেটআপ</span><h1>গ্রাম পরিচালনা</h1><VillageAdmin /></section>
+      : route === "discussions" && canModerate ? <section className="inner-page"><a className="back-link" href="#admin">← যাচাইয়ে ফিরুন</a><span className="eyebrow">কমিউনিটি আলোচনা</span><h1>মন্তব্য যাচাই</h1><DiscussionModeration /></section>
+      : route === "villages" && admin ? <section className="inner-page"><a className="back-link" href="#admin">← অ্যাডমিনে ফিরুন</a><span className="eyebrow">কমিউনিটি সেটআপ</span><h1>গ্রাম পরিচালনা</h1><VillageAdmin /></section>
       : route === "calculator" ? <section className="inner-page"><a className="back-link" href="#">← হোমে ফিরুন</a><span className="eyebrow">ফসলের খরচ ও সম্ভাব্য আয়</span><h1>কৃষি হিসাব</h1><p className="page-intro">জমির পরিমাণ, উৎপাদন ও খরচ লিখে সম্ভাব্য লাভ-ক্ষতি হিসাব করুন। এটি আনুমানিক হিসাব—স্থানীয় বাজারদর ও বাস্তব খরচ অনুযায়ী তথ্য দিন।</p><Calculator /></section>
       : route === "submit" ? <section className="inner-page"><a className="back-link" href="#">← হোমে ফিরুন</a><span className="eyebrow">জ্ঞান ভাগ করে নিন</span><h1>নতুন তথ্য যোগ করুন</h1><p className="page-intro">আপনার জানা তথ্য লিখুন। যাচাইয়ের পর তা সবার জন্য প্রকাশিত হবে।</p><Submit session={session} /></section>
       : route === "admin" && canModerate ? <section className="inner-page"><a className="back-link" href="#">← হোমে ফিরুন</a><span className="eyebrow">পরিচালনা</span><h1>তথ্য যাচাই ও পরিচালনা</h1><p className="page-intro">আপনার দায়িত্বাধীন গ্রামের জমা দেওয়া তথ্য যাচাই করুন।</p>{admin && <AdminDashboard />}<List key={"admin-"+selectedVillage} admin villageId={selectedVillage || undefined} /></section>
