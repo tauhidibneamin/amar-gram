@@ -2,8 +2,8 @@ import { useEffect, useState, type FormEvent } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { db } from "../lib/supabase";
 type Village={id:string;name:string};
-export default function Account({session}:{session:Session|null}){
- const [mode,setMode]=useState<"login"|"signup"|"reset">("login"),[email,setEmail]=useState(""),[password,setPassword]=useState(""),[message,setMessage]=useState(""),[busy,setBusy]=useState(false);
+export default function Account({session,initialMode="login"}:{session:Session|null;initialMode?:"login"|"signup"}){
+ const [mode,setMode]=useState<"login"|"signup"|"reset">(initialMode),[email,setEmail]=useState(""),[password,setPassword]=useState(""),[message,setMessage]=useState(""),[busy,setBusy]=useState(false);
  const [displayName,setDisplayName]=useState(""),[defaultVillage,setDefaultVillage]=useState(""),[villages,setVillages]=useState<Village[]>([]),[newPassword,setNewPassword]=useState("");
  useEffect(()=>{let live=true;const client=db;async function load(){if(!client||!session)return;const [{data:profile},{data:places}]=await Promise.all([client.from("profiles").select("display_name,default_village_id").eq("id",session.user.id).maybeSingle(),client.from("villages").select("id,name").order("name")]);if(!live)return;setDisplayName(profile?.display_name??"");setDefaultVillage(profile?.default_village_id??"");setVillages((places??[]) as Village[]);}void load();return()=>{live=false}},[session]);
  async function saveProfile(e:FormEvent<HTMLFormElement>){e.preventDefault();const client=db;if(!client||!session)return;setBusy(true);const {error}=await client.from("profiles").update({display_name:displayName.trim()||null,default_village_id:defaultVillage||null}).eq("id",session.user.id);setBusy(false);setMessage(error?"প্রোফাইল সংরক্ষণ হয়নি। migration 009 চালানো হয়েছে কি না দেখুন।":"প্রোফাইল হালনাগাদ হয়েছে।");}
