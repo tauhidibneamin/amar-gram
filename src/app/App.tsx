@@ -150,7 +150,7 @@ export default function App() {
           {admin && <a href="#villages">🏘️ গ্রাম পরিচালনা</a>}
         </div>
         <div className="site-menu-section-label">বিষয়ভিত্তিক বিভাগ</div>
-        <div className="site-menu-grid site-menu-categories">{categories.map(([key, name]) => <a key={key} href={"#" + key}><span>{icons[key]}</span>{name.replace(/^\\S+\\s/, "")}</a>)}</div>
+        <div className="site-menu-grid site-menu-categories">{categories.map(([key, name]) => <a key={key} href={"#" + key}><span>{icons[key]}</span>{name.replace(/^\S+\s/, "")}</a>)}</div>
         <div className="site-menu-footer">গ্রামের তথ্য • মানুষের সহযোগিতা</div>
       </nav></>}
     </header>
